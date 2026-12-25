@@ -1,6 +1,6 @@
-﻿
-using GameCart.Data;
+﻿using GameCart.Data;
 using GameCart.DTOs.GameProfile;
+using GameCart.DTOs.Common;
 using GameCart.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +13,64 @@ public class GameProfilesController(GameCartContext context) : ControllerBase
 {
     // GET: api/gameprofiles
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GameProfileDto>>> GetGameProfiles()
+    public async Task<ActionResult<PagedResponseDto<GameProfileDto>>> GetGameProfiles(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        string sortBy = "gameId",
+        bool descending = false)
     {
-        var gameProfiles = await context.GameProfiles
+        // Validate pagination parameters
+        if (page < 1)
+            return BadRequest("Page must be greater than 0.");
+
+        if (pageSize < 1 || pageSize > 100)
+            return BadRequest("Page size must be between 1 and 100.");
+
+        // Base query
+        IQueryable<GameProfile> query = context.GameProfiles
+            .AsNoTracking();
+
+        // Search by short description or description
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string searchTerm = search.Trim();
+
+            query = query.Where(profile =>
+                (profile.ShortDescription != null &&
+                 profile.ShortDescription.Contains(searchTerm))
+                ||
+                (profile.Description != null &&
+                 profile.Description.Contains(searchTerm)));
+        }
+
+        // Get total records before pagination
+        int totalRecords = await query.CountAsync();
+
+        // Sorting
+        IOrderedQueryable<GameProfile> orderedQuery =
+            (sortBy ?? "gameId").Trim().ToLowerInvariant() switch
+            {
+                "gameid" => descending
+                    ? query.OrderByDescending(profile => profile.GameId)
+                    : query.OrderBy(profile => profile.GameId),
+
+                "price" => descending
+                    ? query.OrderByDescending(profile => profile.Price)
+                    : query.OrderBy(profile => profile.Price),
+
+                _ => descending
+                    ? query.OrderByDescending(profile => profile.GameId)
+                    : query.OrderBy(profile => profile.GameId)
+            };
+
+        // Secondary sorting for consistent results
+        orderedQuery = orderedQuery.ThenBy(profile => profile.GameId);
+
+        // Pagination and DTO projection
+        var gameProfiles = await orderedQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(profile => new GameProfileDto
             {
                 GameId = profile.GameId,
@@ -26,14 +81,29 @@ public class GameProfilesController(GameCartContext context) : ControllerBase
             })
             .ToListAsync();
 
-        return Ok(gameProfiles);
+        // Prepare paginated response
+        var response = new PagedResponseDto<GameProfileDto>
+        {
+            Page = page,
+            PageSize = pageSize,
+            TotalRecords = totalRecords,
+            TotalPages = (int)Math.Ceiling(
+                totalRecords / (double)pageSize),
+            Data = gameProfiles
+        };
+
+        return Ok(response);
     }
 
     // GET: api/gameprofiles/1
-    [HttpGet("{gameId}")]
+    [HttpGet("{gameId:int}")]
     public async Task<ActionResult<GameProfileDto>> GetGameProfile(int gameId)
     {
+        if (gameId <= 0)
+            return BadRequest("Invalid game ID.");
+
         var gameProfile = await context.GameProfiles
+            .AsNoTracking()
             .Where(profile => profile.GameId == gameId)
             .Select(profile => new GameProfileDto
             {
@@ -99,11 +169,14 @@ public class GameProfilesController(GameCartContext context) : ControllerBase
     }
 
     // PUT: api/gameprofiles/1
-    [HttpPut("{gameId}")]
+    [HttpPut("{gameId:int}")]
     public async Task<IActionResult> UpdateGameProfile(
         int gameId,
         UpdateGameProfileDto updateGameProfileDto)
     {
+        if (gameId <= 0)
+            return BadRequest("Invalid game ID.");
+
         var gameProfile = await context.GameProfiles.FindAsync(gameId);
 
         if (gameProfile is null)
@@ -120,9 +193,12 @@ public class GameProfilesController(GameCartContext context) : ControllerBase
     }
 
     // DELETE: api/gameprofiles/1
-    [HttpDelete("{gameId}")]
+    [HttpDelete("{gameId:int}")]
     public async Task<IActionResult> DeleteGameProfile(int gameId)
     {
+        if (gameId <= 0)
+            return BadRequest("Invalid game ID.");
+
         var gameProfile = await context.GameProfiles.FindAsync(gameId);
 
         if (gameProfile is null)

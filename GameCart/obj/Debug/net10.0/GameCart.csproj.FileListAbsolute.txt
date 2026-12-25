@@ -181,4 +181,4 @@ C:\Xperate\GameCart\GameCart\obj\Debug\net10.0\refint\GameCart.dll
 C:\Xperate\GameCart\GameCart\obj\Debug\net10.0\GameCart.pdb
 C:\Xperate\GameCart\GameCart\obj\Debug\net10.0\GameCart.genruntimeconfig.cache
 C:\Xperate\GameCart\GameCart\obj\Debug\net10.0\ref\GameCart.dll
-C:\Xperate\GameCart\GameCart\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\Xperate\GameCart\GameCart\obj\Debug\net10.0\GameCart.sourcelink.json

@@ -1,6 +1,6 @@
-﻿
-using GameCart.Data;
+﻿using GameCart.Data;
 using GameCart.DTOs.Platform;
+using GameCart.DTOs.Common;
 using GameCart.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +13,60 @@ public class PlatformsController(GameCartContext context) : ControllerBase
 {
     // GET: api/platforms
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<PlatformDto>>> GetPlatforms()
+    public async Task<ActionResult<PagedResponseDto<PlatformDto>>> GetPlatforms(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        string sortBy = "name",
+        bool descending = false)
     {
-        var platforms = await context.Platforms
+        // Validate pagination parameters
+        if (page < 1)
+            return BadRequest("Page must be greater than 0.");
+
+        if (pageSize < 1 || pageSize > 100)
+            return BadRequest("Page size must be between 1 and 100.");
+
+        // Base query
+        IQueryable<Platform> query = context.Platforms
+            .AsNoTracking();
+
+        // Search by platform name
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string searchTerm = search.Trim();
+
+            query = query.Where(platform =>
+                platform.Name.Contains(searchTerm));
+        }
+
+        // Get total records before pagination
+        int totalRecords = await query.CountAsync();
+
+        // Sorting
+        IOrderedQueryable<Platform> orderedQuery =
+            (sortBy ?? "name").Trim().ToLowerInvariant() switch
+            {
+                "id" => descending
+                    ? query.OrderByDescending(platform => platform.Id)
+                    : query.OrderBy(platform => platform.Id),
+
+                "name" => descending
+                    ? query.OrderByDescending(platform => platform.Name)
+                    : query.OrderBy(platform => platform.Name),
+
+                _ => descending
+                    ? query.OrderByDescending(platform => platform.Name)
+                    : query.OrderBy(platform => platform.Name)
+            };
+
+        // Secondary sorting for consistent results
+        orderedQuery = orderedQuery.ThenBy(platform => platform.Id);
+
+        // Pagination and DTO projection
+        var platforms = await orderedQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(platform => new PlatformDto
             {
                 Id = platform.Id,
@@ -23,14 +74,29 @@ public class PlatformsController(GameCartContext context) : ControllerBase
             })
             .ToListAsync();
 
-        return Ok(platforms);
+        // Prepare paginated response
+        var response = new PagedResponseDto<PlatformDto>
+        {
+            Page = page,
+            PageSize = pageSize,
+            TotalRecords = totalRecords,
+            TotalPages = (int)Math.Ceiling(
+                totalRecords / (double)pageSize),
+            Data = platforms
+        };
+
+        return Ok(response);
     }
 
     // GET: api/platforms/1
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     public async Task<ActionResult<PlatformDto>> GetPlatform(int id)
     {
+        if (id <= 0)
+            return BadRequest("Invalid platform ID.");
+
         var platform = await context.Platforms
+            .AsNoTracking()
             .Where(platform => platform.Id == id)
             .Select(platform => new PlatformDto
             {
@@ -72,11 +138,14 @@ public class PlatformsController(GameCartContext context) : ControllerBase
     }
 
     // PUT: api/platforms/1
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdatePlatform(
         int id,
         UpdatePlatformDto updatePlatformDto)
     {
+        if (id <= 0)
+            return BadRequest("Invalid platform ID.");
+
         var platform = await context.Platforms.FindAsync(id);
 
         if (platform is null)
@@ -90,9 +159,12 @@ public class PlatformsController(GameCartContext context) : ControllerBase
     }
 
     // DELETE: api/platforms/1
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeletePlatform(int id)
     {
+        if (id <= 0)
+            return BadRequest("Invalid platform ID.");
+
         var platform = await context.Platforms.FindAsync(id);
 
         if (platform is null)

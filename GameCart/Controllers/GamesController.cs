@@ -13,6 +13,7 @@ public class GamesController(GameCartContext context) : ControllerBase
 {
 
     // GET: api/games
+
     [HttpGet]
     public async Task<ActionResult<PagedResponseDto<GameDto>>> GetGames(
         int page = 1,
@@ -87,12 +88,19 @@ public class GamesController(GameCartContext context) : ControllerBase
                 Name = game.Name,
                 ReleaseDate = game.ReleaseDate,
 
+                // Genre
                 GenreId = game.GenreId,
                 GenreName = game.Genre.Name,
 
-                // Developer and Publisher mappings
-                // Keep these consistent with your current GameDto.
+                // Developer
+                DeveloperId = game.DeveloperId,
+                DeveloperName = game.Developer.Name,
 
+                // Publisher
+                PublisherId = game.PublisherId,
+                PublisherName = game.Publisher.Name,
+
+                // Audit properties
                 CreatedAt = game.CreatedAt,
                 UpdatedAt = game.UpdatedAt
             })
@@ -113,15 +121,17 @@ public class GamesController(GameCartContext context) : ControllerBase
     }
 
 
+
     // GET: api/games/1
+
     [HttpGet("{id}")]
-    public async Task<ActionResult<GameDto>> GetGame(int id)
+    public async Task<ActionResult<GameDto>> GetGameById(int id)
     {
         // 1. Validate ID
         if (id <= 0)
             return BadRequest("Game ID must be greater than 0.");
 
-        // 2. Find the game and project it into GameDto
+        // 2. Retrieve game and project into GameDto
         var game = await context.Games
             .AsNoTracking()
             .Where(game => game.Id == id)
@@ -131,56 +141,63 @@ public class GamesController(GameCartContext context) : ControllerBase
                 Name = game.Name,
                 ReleaseDate = game.ReleaseDate,
 
+                // Genre
                 GenreId = game.GenreId,
                 GenreName = game.Genre.Name,
 
+                // Developer
                 DeveloperId = game.DeveloperId,
                 DeveloperName = game.Developer.Name,
 
+                // Publisher
                 PublisherId = game.PublisherId,
                 PublisherName = game.Publisher.Name,
 
+                // Audit properties
                 CreatedAt = game.CreatedAt,
                 UpdatedAt = game.UpdatedAt
             })
             .FirstOrDefaultAsync();
 
-        // 3. Check whether the game exists
-        if (game is null)
+        // 3. Check whether game exists
+        if (game == null)
             return NotFound($"Game with ID {id} was not found.");
 
-        // 4. Return the game
+        // 4. Return game
         return Ok(game);
     }
 
 
+
+    // POST: api/games
+
     // POST: api/games
     [HttpPost]
     public async Task<ActionResult<GameDto>> CreateGame(
-    CreateGameDto createGameDto)
+        CreateGameDto createGameDto)
     {
-        // 1. Check whether the Genre exists
+        // 1. Check whether Genre exists
         var genreExists = await context.Genres
             .AnyAsync(genre => genre.Id == createGameDto.GenreId);
 
         if (!genreExists)
             return BadRequest("Invalid Genre ID.");
 
-        // 2. Check whether the Developer exists
+        // 2. Check whether Developer exists
         var developerExists = await context.Companies
             .AnyAsync(company => company.Id == createGameDto.DeveloperId);
 
         if (!developerExists)
             return BadRequest("Invalid Developer ID.");
 
-        // 3. Check whether the Publisher exists
+        // 3. Check whether Publisher exists
         var publisherExists = await context.Companies
             .AnyAsync(company => company.Id == createGameDto.PublisherId);
 
         if (!publisherExists)
             return BadRequest("Invalid Publisher ID.");
 
-        // 4. Create the Game entity
+        // 4. Create Game entity
         var game = new Game
         {
             Name = createGameDto.Name,
@@ -193,13 +210,13 @@ public class GamesController(GameCartContext context) : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
 
-        // 5. Add the game to the DbContext
+        // 5. Add Game to DbContext
         context.Games.Add(game);
 
-        // 6. Save changes to the database
+        // 6. Save changes to database
         await context.SaveChangesAsync();
 
-        // 7. Retrieve the created game as GameDto
+        // 7. Retrieve created Game as GameDto
         var gameDto = await context.Games
             .AsNoTracking()
             .Where(g => g.Id == game.Id)
@@ -209,15 +226,19 @@ public class GamesController(GameCartContext context) : ControllerBase
                 Name = g.Name,
                 ReleaseDate = g.ReleaseDate,
 
+                // Genre
                 GenreId = g.GenreId,
                 GenreName = g.Genre.Name,
 
+                // Developer
                 DeveloperId = g.DeveloperId,
                 DeveloperName = g.Developer.Name,
 
+                // Publisher
                 PublisherId = g.PublisherId,
                 PublisherName = g.Publisher.Name,
 
+                // Audit properties
                 CreatedAt = g.CreatedAt,
                 UpdatedAt = g.UpdatedAt
             })
@@ -225,11 +246,12 @@ public class GamesController(GameCartContext context) : ControllerBase
 
         // 8. Return 201 Created
         return CreatedAtAction(
-            nameof(GetGame),
+            nameof(GetGameById),
             new { id = game.Id },
             gameDto
         );
     }
+
 
 
     // PUT: api/games/1

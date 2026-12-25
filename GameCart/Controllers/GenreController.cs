@@ -1,5 +1,7 @@
-﻿using GameCart.Data;
+﻿
+using GameCart.Data;
 using GameCart.DTO.Genre;
+using GameCart.DTOs.Common;
 using GameCart.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,10 +13,48 @@ namespace GameCart.Controllers;
 public class GenresController(GameCartContext context) : ControllerBase
 {
     // GET: api/genres
+
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GenreDto>>> GetGenres()
+    public async Task<ActionResult<PagedResponseDto<GenreDto>>> GetGenres(
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        string sortBy = "name",
+        bool descending = false)
     {
-        var genres = await context.Genres
+        if (page < 1)
+            return BadRequest("Page must be greater than 0.");
+
+        if (pageSize < 1 || pageSize > 100)
+            return BadRequest("Page size must be between 1 and 100.");
+
+        IQueryable<Genre> query = context.Genres.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string searchTerm = search.Trim();
+
+            query = query.Where(g => g.Name.Contains(searchTerm));
+        }
+
+        int totalRecords = await query.CountAsync();
+
+        query = sortBy.Trim().ToLowerInvariant() switch
+        {
+            "name" => descending
+                ? query.OrderByDescending(g => g.Name).ThenBy(g => g.Id)
+                : query.OrderBy(g => g.Name).ThenBy(g => g.Id),
+
+            "id" => descending
+                ? query.OrderByDescending(g => g.Id)
+                : query.OrderBy(g => g.Id),
+
+            _ => query.OrderBy(g => g.Name).ThenBy(g => g.Id)
+        };
+
+        var genres = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(g => new GenreDto
             {
                 Id = g.Id,
@@ -22,26 +62,39 @@ public class GenresController(GameCartContext context) : ControllerBase
             })
             .ToListAsync();
 
-        return Ok(genres);
+        var response = new PagedResponseDto<GenreDto>
+        {
+            Page = page,
+            PageSize = pageSize,
+            TotalRecords = totalRecords,
+            TotalPages = (int)Math.Ceiling(
+                totalRecords / (double)pageSize),
+            Data = genres
+        };
+
+        return Ok(response);
     }
 
+
     // GET: api/genres/1
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     public async Task<ActionResult<GenreDto>> GetGenreById(int id)
     {
+        if (id <= 0)
+            return BadRequest("Invalid genre ID.");
+
         var genre = await context.Genres
-            .Where(g => g.Id == id)
-            .Select(g => new GenreDto
+            .AsNoTracking()
+            .Where(genre => genre.Id == id)
+            .Select(genre => new GenreDto
             {
-                Id = g.Id,
-                Name = g.Name
+                Id = genre.Id,
+                Name = genre.Name
             })
             .FirstOrDefaultAsync();
 
         if (genre == null)
-        {
-            return NotFound();
-        }
+            return NotFound("Genre not found.");
 
         return Ok(genre);
     }
@@ -51,9 +104,18 @@ public class GenresController(GameCartContext context) : ControllerBase
     public async Task<ActionResult<GenreDto>> CreateGenre(
         CreateGenreDto createGenreDto)
     {
+        string genreName = createGenreDto.Name.Trim();
+
+        bool exists = await context.Genres
+            .AnyAsync(genre =>
+                genre.Name.ToLower() == genreName.ToLower());
+
+        if (exists)
+            return Conflict("A genre with this name already exists.");
+
         var genre = new Genre
         {
-            Name = createGenreDto.Name
+            Name = genreName
         };
 
         context.Genres.Add(genre);
@@ -69,51 +131,77 @@ public class GenresController(GameCartContext context) : ControllerBase
         return CreatedAtAction(
             nameof(GetGenreById),
             new { id = genre.Id },
-            genreDto);
+            genreDto
+        );
     }
 
     // PUT: api/genres/1
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateGenre(
         int id,
         UpdateGenreDto updateGenreDto)
     {
-        var genre = await context.Genres.FindAsync(id);
+        if (id <= 0)
+            return BadRequest("Invalid genre ID.");
+
+        var genre = await context.Genres
+            .FirstOrDefaultAsync(genre => genre.Id == id);
 
         if (genre == null)
-        {
-            return NotFound();
-        }
+            return NotFound("Genre not found.");
 
-        genre.Name = updateGenreDto.Name;
+        string genreName = updateGenreDto.Name.Trim();
+
+        bool exists = await context.Genres
+            .AnyAsync(g =>
+                g.Id != id &&
+                g.Name.ToLower() == genreName.ToLower());
+
+        if (exists)
+            return Conflict("A genre with this name already exists.");
+
+        genre.Name = genreName;
 
         await context.SaveChangesAsync();
 
         return NoContent();
     }
 
+    //Debugging
+    [HttpGet("debug")]
+    public async Task<IActionResult> DebugGenres()
+    {
+        var genres = await context.Genres
+            .AsNoTracking()
+            .ToListAsync();
+
+        return Ok(genres);
+    }
+
     // DELETE: api/genres/1
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteGenre(int id)
     {
-        var genre = await context.Genres.FindAsync(id);
+        if (id <= 0)
+            return BadRequest("Invalid genre ID.");
+
+        var genre = await context.Genres
+            .FirstOrDefaultAsync(genre => genre.Id == id);
 
         if (genre == null)
-        {
-            return NotFound();
-        }
-
-        bool hasGames = await context.Games
-            .AnyAsync(g => g.GenreId == id);
-
-        if (hasGames)
-        {
-            return Conflict("Cannot delete this genre because games are associated with it.");
-        }
+            return NotFound("Genre not found.");
 
         context.Genres.Remove(genre);
 
-        await context.SaveChangesAsync();
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(
+                "This genre cannot be deleted because it is being used by one or more games.");
+        }
 
         return NoContent();
     }
