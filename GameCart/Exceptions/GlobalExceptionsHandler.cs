@@ -1,5 +1,7 @@
+using GameCart.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace GameCart.Exceptions;
 
@@ -11,31 +13,82 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        // Log the exception using Serilog
-        logger.LogError(
-            exception,
-            "An unexpected error occurred while processing the request. TraceId: {TraceId}",
-            httpContext.TraceIdentifier);
+        var (statusCode, title, detail) = GetExceptionDetails(exception);
 
-        // Create standardized error response
+        if (statusCode == StatusCodes.Status404NotFound ||
+            statusCode == StatusCodes.Status409Conflict)
+        {
+            logger.LogWarning(
+                exception,
+                "Request failed. TraceId: {TraceId}",
+                httpContext.TraceIdentifier);
+        }
+        else
+        {
+            logger.LogError(
+                exception,
+                "An unexpected error occurred. TraceId: {TraceId}",
+                httpContext.TraceIdentifier);
+        }
+
         var problemDetails = new ProblemDetails
         {
-            Status = StatusCodes.Status500InternalServerError,
-            Title = "Internal Server Error",
-            Detail = "An unexpected error occurred while processing your request.",
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
             Instance = httpContext.Request.Path
         };
 
         problemDetails.Extensions["traceId"] =
             httpContext.TraceIdentifier;
 
-        httpContext.Response.StatusCode =
-            StatusCodes.Status500InternalServerError;
+        httpContext.Response.StatusCode = statusCode;
 
         await httpContext.Response.WriteAsJsonAsync(
             problemDetails,
             cancellationToken);
 
         return true;
+    }
+
+    private static (int StatusCode, string Title, string Detail)
+        GetExceptionDetails(Exception exception)
+    {
+        return exception switch
+        {
+            InvalidRequestException =>
+                (
+                    StatusCodes.Status400BadRequest,
+                    "Bad Request",
+                    exception.Message
+                ),
+            ResourceNotFoundException =>
+                (
+                    StatusCodes.Status404NotFound,
+                    "Resource Not Found",
+                    exception.Message
+                ),
+
+            DbUpdateConcurrencyException =>
+                (
+                    StatusCodes.Status409Conflict,
+                    "Concurrency Conflict",
+                    "The resource was modified or deleted by another request."
+                ),
+
+            DbUpdateException =>
+                (
+                    StatusCodes.Status500InternalServerError,
+                    "Database Update Error",
+                    "An error occurred while saving data."
+                ),
+
+            _ =>
+                (
+                    StatusCodes.Status500InternalServerError,
+                    "Internal Server Error",
+                    "An unexpected error occurred while processing your request."
+                )
+        };
     }
 }

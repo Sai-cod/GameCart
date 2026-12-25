@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GameCart.DTOs.Common;
 namespace GameCart.Controllers;
+using GameCart.Exceptions;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -337,6 +338,13 @@ public class GamesController(GameCartContext context) : ControllerBase
     [HttpGet("test-exception")]
     public IActionResult TestException()
     {
-        throw new Exception("Testing global exception handling");
+      throw new Exception("Testing global exception handling");
+    }
+
+    [HttpGet("test-not-found")]
+    public IActionResult TestNotFound()
+    {
+        throw new ResourceNotFoundException(
+            "Game with ID 100 was not found.");
     }
 }
