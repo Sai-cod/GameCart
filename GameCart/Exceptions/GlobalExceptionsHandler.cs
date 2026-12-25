@@ -82,6 +82,12 @@ public sealed class GlobalExceptionHandler(
                     "Database Update Error",
                     "An error occurred while saving data."
                 ),
+            ResourceConflictException =>
+                (
+                    StatusCodes.Status409Conflict,
+                    "Conflict",
+                    exception.Message
+                ),
 
             _ =>
                 (

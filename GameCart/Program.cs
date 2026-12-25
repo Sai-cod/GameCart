@@ -1,6 +1,9 @@
 
 using GameCart.Data;
 using GameCart.Exceptions;
+using GameCart.Models;
+using GameCart.Services;
+using GameCart.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +20,14 @@ builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// Service Layer - Dependency Injection
+builder.Services.AddScoped<IGameService, GameService>();
+builder.Services.AddScoped<IGenreService, GenreService>();
+builder.Services.AddScoped<ICompanyService, CompanyService>();
+builder.Services.AddScoped<IGameProfileService, GameProfileService>();
+builder.Services.AddScoped<IOperatingSystemService, OperatingSystemService>();
+builder.Services.AddScoped<ISystemRequirementService, SystemRequirementService>();
+
 // Swagger configuration
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -24,7 +35,7 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Global Exception Handling middleware
-app.UseExceptionHandler(); 
+app.UseExceptionHandler();
 
 // Swagger configuration
 if (app.Environment.IsDevelopment())
