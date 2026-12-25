@@ -333,4 +333,10 @@ public class GamesController(GameCartContext context) : ControllerBase
         // 5. Return success
         return NoContent();
     }
+
+    [HttpGet("test-exception")]
+    public IActionResult TestException()
+    {
+        throw new Exception("Testing global exception handling");
+    }
 }
