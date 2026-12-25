@@ -1,32 +1,42 @@
 
 using GameCart.Data;
+using GameCart.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<GameCartContext>(options
-    => options.UseSqlServer(builder.Configuration.GetConnectionString("ConnString")));
+// Database configuration
+builder.Services.AddDbContext<GameCartContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("ConnString")));
 
+// Controller configuration
 builder.Services.AddControllers();
 
+// Global Exception Handling
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
-// Register services
+// Swagger configuration
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure middleware
+// Global Exception Handling middleware
+app.UseExceptionHandler(); 
+
+// Swagger configuration
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// HTTPS redirection
 app.UseHttpsRedirection();
 
-// Temporary endpoint to test Swagger
-
+// Map controller endpoints
 app.MapControllers();
 
 app.Run();
