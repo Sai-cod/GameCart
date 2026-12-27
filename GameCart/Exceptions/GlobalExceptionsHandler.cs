@@ -1,6 +1,8 @@
+
 using GameCart.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameCart.Exceptions;
@@ -62,10 +64,18 @@ public sealed class GlobalExceptionHandler(
                     "Bad Request",
                     exception.Message
                 ),
+
             ResourceNotFoundException =>
                 (
                     StatusCodes.Status404NotFound,
                     "Resource Not Found",
+                    exception.Message
+                ),
+
+            ResourceConflictException =>
+                (
+                    StatusCodes.Status409Conflict,
+                    "Conflict",
                     exception.Message
                 ),
 
@@ -76,17 +86,21 @@ public sealed class GlobalExceptionHandler(
                     "The resource was modified or deleted by another request."
                 ),
 
+            DbUpdateException
+            {
+                InnerException: SqlException { Number: 547 }
+            } =>
+                (
+                    StatusCodes.Status409Conflict,
+                    "Conflict",
+                    "This operation cannot be completed because the resource is referenced by other records."
+                ),
+
             DbUpdateException =>
                 (
                     StatusCodes.Status500InternalServerError,
                     "Database Update Error",
                     "An error occurred while saving data."
-                ),
-            ResourceConflictException =>
-                (
-                    StatusCodes.Status409Conflict,
-                    "Conflict",
-                    exception.Message
                 ),
 
             _ =>

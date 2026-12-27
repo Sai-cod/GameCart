@@ -32,10 +32,24 @@ builder.Services.AddScoped<ISystemRequirementService, SystemRequirementService>(
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+
+// CORS Configuration
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularClient", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 // Global Exception Handling middleware
 app.UseExceptionHandler();
+
+app.UseCors("AngularClient");
 
 // Swagger configuration
 if (app.Environment.IsDevelopment())
