@@ -12,13 +12,13 @@ public sealed class GameService(GameCartContext context) : IGameService
 {
     // GET ALL GAMES
     public async Task<PagedResponseDto<GameDto>> GetGamesAsync(
-        int page,
-        int pageSize,
-        string? search,
-        int? genreId,
-        int? developerId,
-        string sortBy,
-        bool descending)
+    int page,
+    int pageSize,
+    string? search,
+    int? genreId,
+    int? developerId,
+    string sortBy,
+    bool descending)
     {
         // Validate pagination
         if (page < 1)
@@ -88,15 +88,24 @@ public sealed class GameService(GameCartContext context) : IGameService
                 Name = game.Name,
                 ReleaseDate = game.ReleaseDate,
 
+                // Game Profile
+                LogoUrl = game.Profile != null
+                    ? game.Profile.LogoUrl
+                    : null,
+
+                // Genre
                 GenreId = game.GenreId,
                 GenreName = game.Genre.Name,
 
+                // Developer
                 DeveloperId = game.DeveloperId,
                 DeveloperName = game.Developer.Name,
 
+                // Publisher
                 PublisherId = game.PublisherId,
                 PublisherName = game.Publisher.Name,
 
+                // Audit properties
                 CreatedAt = game.CreatedAt,
                 UpdatedAt = game.UpdatedAt
             })
@@ -112,14 +121,15 @@ public sealed class GameService(GameCartContext context) : IGameService
             Data = games
         };
     }
-
     // GET GAME BY ID
     public async Task<GameDto> GetGameByIdAsync(int id)
     {
+        // Validate ID
         if (id <= 0)
             throw new InvalidRequestException(
                 "Game ID must be greater than 0.");
 
+        // Fetch game and project to DTO
         var game = await context.Games
             .AsNoTracking()
             .Where(game => game.Id == id)
@@ -129,24 +139,33 @@ public sealed class GameService(GameCartContext context) : IGameService
                 Name = game.Name,
                 ReleaseDate = game.ReleaseDate,
 
+                // Game Profile
+                LogoUrl = game.Profile != null
+                    ? game.Profile.LogoUrl
+                    : null,
+
+                // Genre
                 GenreId = game.GenreId,
                 GenreName = game.Genre.Name,
 
+                // Developer
                 DeveloperId = game.DeveloperId,
                 DeveloperName = game.Developer.Name,
 
+                // Publisher
                 PublisherId = game.PublisherId,
                 PublisherName = game.Publisher.Name,
 
+                // Audit properties
                 CreatedAt = game.CreatedAt,
                 UpdatedAt = game.UpdatedAt
             })
             .FirstOrDefaultAsync();
 
+        // Handle not found
         return game ?? throw new ResourceNotFoundException(
             $"Game with ID {id} was not found.");
     }
-
     // CREATE GAME
     public async Task<GameDto> CreateGameAsync(
         CreateGameDto createGameDto)

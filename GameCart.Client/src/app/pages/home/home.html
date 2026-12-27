@@ -1,0 +1,93 @@
+
+<div class="page">
+
+  <nav class="navbar">
+    <div class="logo">GAME<span>CART</span></div>
+
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#games">Explore Games</a>
+      <a href="#">Categories</a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="login-btn">Login</button>
+      <button class="cart-btn">Cart (0)</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+
+        <h1>LEVEL UP<br>YOUR <span>GAME.</span></h1>
+
+        <p class="hero-description">
+          Discover amazing games, explore new worlds,
+          and build your ultimate gaming collection.
+        </p>
+
+        <button class="explore-btn">Explore Games →</button>
+      </div>
+    </section>
+
+    
+    <section class="games-section" id="games">
+
+    <div class="section-heading">
+        <div>
+        <p class="eyebrow">HANDPICKED FOR YOU</p>
+        <h2>Featured Games</h2>
+        </div>
+        <a href="#">View All →</a>
+    </div>
+
+    <div *ngIf="isLoading" class="empty-state">
+        <p>Loading games...</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="empty-state">
+        <p>{{ errorMessage }}</p>
+    </div>
+
+    <div class="games-grid" *ngIf="!isLoading && !errorMessage">
+
+        <div class="game-card" *ngFor="let game of games">
+
+        <div class="game-image">
+            <span>GAME #{{ game.id }}</span>
+        </div>
+
+        <div class="game-info">
+            <p class="game-genre">{{ game.genreName }}</p>
+
+            <h3>{{ game.name }}</h3>
+
+            <p class="game-developer">
+            Developer: {{ game.developerName }}
+            </p>
+
+            <p class="game-publisher">
+            Publisher: {{ game.publisherName }}
+            </p>
+
+            <p class="release-date">
+            Released: {{ game.releaseDate | date:'mediumDate' }}
+            </p>
+
+        </div>
+
+        </div>
+
+        <div *ngIf="games.length === 0" class="empty-state">
+        <p>No games available.</p>
+        </div>
+
+    </div>
+
+    </section>
+
+  </main>
+
+</div>

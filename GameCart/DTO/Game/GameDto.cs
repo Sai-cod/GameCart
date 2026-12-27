@@ -8,6 +8,9 @@ public class GameDto
 
     public DateOnly ReleaseDate { get; set; }
 
+    // Game Profile
+    public string? LogoUrl { get; set; }
+
     // Genre
     public int GenreId { get; set; }
     public string GenreName { get; set; } = null!;
