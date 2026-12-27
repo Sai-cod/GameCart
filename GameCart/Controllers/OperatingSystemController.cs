@@ -11,7 +11,7 @@ public class OperatingSystemsController(
     IOperatingSystemService operatingSystemService) : ControllerBase
 {
     // GET: api/operatingsystems
-    [HttpGet]
+    [HttpGet]   
     public async Task<ActionResult<PagedResponseDto<OperatingSystemDto>>>
         GetOperatingSystems(
             int page = 1,
