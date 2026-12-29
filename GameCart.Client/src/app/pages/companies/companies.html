@@ -1,0 +1,271 @@
+
+<div class="companies-container">
+
+  <header class="page-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>Companies Management</h1>
+      <p class="page-subtitle">
+        Manage game development and publishing companies.
+      </p>
+    </div>
+
+    <button class="add-button" (click)="openAddForm()">
+      + Add New Company
+    </button>
+  </header>
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage && !showAddForm && !showEditForm) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Companies Table -->
+  <section class="companies-section">
+
+    <div class="section-heading">
+      <h2>All Companies</h2>
+      <p>View and manage registered companies.</p>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-message">
+        Loading companies...
+      </div>
+    }
+    @else if (companies.length === 0) {
+      <div class="empty-message">
+        No companies found. Add your first company.
+      </div>
+    }
+    @else {
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Company Name</th>
+              <th>Website</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (company of companies; track company.id) {
+              <tr>
+                <td>{{ company.id }}</td>
+
+                <td class="company-name">
+                  {{ company.name }}
+                </td>
+
+                <td>
+                  @if (company.website) {
+                    <a
+                      [href]="company.website"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="website-link"
+                    >
+                      Visit Website
+                    </a>
+                  }
+                  @else {
+                    <span class="not-provided">
+                      Not provided
+                    </span>
+                  }
+                </td>
+
+                <td class="action-buttons">
+                  <button
+                    class="edit-button"
+                    (click)="editCompany(company)"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    class="delete-button"
+                    (click)="deleteCompany(company.id)"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+      </div>
+    }
+
+  </section>
+
+</div>
+
+<!-- Add Company Modal -->
+@if (showAddForm) {
+  <div class="modal-overlay">
+
+    <div class="modal">
+
+      <div class="modal-header">
+        <h2>Add New Company</h2>
+
+        <button
+          class="close-button"
+          type="button"
+          (click)="closeAddForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form (ngSubmit)="createCompany()">
+
+        <div class="form-group">
+          <label for="companyName">Company Name</label>
+
+          <input
+            id="companyName"
+            type="text"
+            name="companyName"
+            [(ngModel)]="newCompany.name"
+            placeholder="Enter company name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="companyWebsite">
+            Website <span>(Optional)</span>
+          </label>
+
+          <input
+            id="companyWebsite"
+            type="url"
+            name="companyWebsite"
+            [(ngModel)]="newCompany.website"
+            placeholder="https://example.com"
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeAddForm()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="submit-button"
+            [disabled]="isSaving"
+          >
+            {{ isSaving ? 'Saving...' : 'Create Company' }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+}
+
+<!-- Edit Company Modal -->
+@if (showEditForm) {
+  <div class="modal-overlay">
+
+    <div class="modal">
+
+      <div class="modal-header">
+        <h2>Edit Company</h2>
+
+        <button
+          class="close-button"
+          type="button"
+          (click)="closeEditForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form (ngSubmit)="updateCompany()">
+
+        <div class="form-group">
+          <label for="editCompanyName">Company Name</label>
+
+          <input
+            id="editCompanyName"
+            type="text"
+            name="editCompanyName"
+            [(ngModel)]="editCompanyData.name"
+            placeholder="Enter company name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="editCompanyWebsite">
+            Website <span>(Optional)</span>
+          </label>
+
+          <input
+            id="editCompanyWebsite"
+            type="url"
+            name="editCompanyWebsite"
+            [(ngModel)]="editCompanyData.website"
+            placeholder="https://example.com"
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeEditForm()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="submit-button"
+            [disabled]="isUpdating"
+          >
+            {{ isUpdating ? 'Updating...' : 'Update Company' }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+}

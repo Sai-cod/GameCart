@@ -1,3 +1,4 @@
+
 using GameCart.DTOs.Common;
 using GameCart.DTOs.Game;
 
@@ -12,6 +13,7 @@ public interface IGameService
         string? search,
         int? genreId,
         int? developerId,
+        int? publisherId,
         string sortBy,
         bool descending);
 

@@ -1,4 +1,5 @@
-﻿using GameCart.Models;
+﻿
+using GameCart.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameCart.Data;
@@ -6,7 +7,7 @@ namespace GameCart.Data;
 public class GameCartContext(DbContextOptions<GameCartContext> options)
     : DbContext(options)
 {
-    // DbSets
+    // Existing DbSets
 
     public DbSet<Genre> Genres => Set<Genre>();
 
@@ -24,6 +25,7 @@ public class GameCartContext(DbContextOptions<GameCartContext> options)
 
     public DbSet<SystemRequirement> SystemRequirements => Set<SystemRequirement>();
 
+    public DbSet<WindowsUserRole> WindowsUserRoles => Set<WindowsUserRole>();
 
     // Fluent API Configuration
 
@@ -34,5 +36,4 @@ public class GameCartContext(DbContextOptions<GameCartContext> options)
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(GameCartContext).Assembly);
     }
-    
 }

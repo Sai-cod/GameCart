@@ -1,6 +1,8 @@
-﻿using GameCart.DTOs.Common;
+﻿
+using GameCart.DTOs.Common;
 using GameCart.DTOs.SystemRequirement;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -44,6 +46,7 @@ public class SystemRequirementsController(
 
     // POST: api/systemrequirements
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<SystemRequirementDto>>
         CreateSystemRequirement(
             CreateSystemRequirementDto createSystemRequirementDto)
@@ -60,6 +63,7 @@ public class SystemRequirementsController(
 
     // PUT: api/systemrequirements/1
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateSystemRequirement(
         int id,
         UpdateSystemRequirementDto updateSystemRequirementDto)
@@ -73,6 +77,7 @@ public class SystemRequirementsController(
 
     // DELETE: api/systemrequirements/1
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteSystemRequirement(int id)
     {
         await systemRequirementService.DeleteSystemRequirementAsync(id);

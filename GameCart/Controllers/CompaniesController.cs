@@ -2,6 +2,7 @@
 using GameCart.DTOs.Company;
 using GameCart.DTOs.Common;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -41,6 +42,7 @@ public class CompaniesController(ICompanyService companyService)
 
     // POST: api/companies
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<CompanyDto>> CreateCompany(
         CreateCompanyDto createCompanyDto)
     {
@@ -55,6 +57,7 @@ public class CompaniesController(ICompanyService companyService)
 
     // PUT: api/companies/1
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateCompany(
         int id,
         UpdateCompanyDto updateCompanyDto)
@@ -68,6 +71,7 @@ public class CompaniesController(ICompanyService companyService)
 
     // DELETE: api/companies/1
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteCompany(int id)
     {
         await companyService.DeleteCompanyAsync(id);

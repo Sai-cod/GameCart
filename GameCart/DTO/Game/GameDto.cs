@@ -1,4 +1,5 @@
-﻿namespace GameCart.DTOs.Game;
+﻿
+namespace GameCart.DTOs.Game;
 
 public class GameDto
 {
@@ -10,6 +11,7 @@ public class GameDto
 
     // Game Profile
     public string? LogoUrl { get; set; }
+    public decimal? Price { get; set; }
 
     // Genre
     public int GenreId { get; set; }

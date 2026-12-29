@@ -2,6 +2,7 @@
 using GameCart.DTOs.Common;
 using GameCart.DTOs.Game;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -18,7 +19,8 @@ public class GamesController(IGameService gameService) : ControllerBase
         string? search = null,
         int? genreId = null,
         int? developerId = null,
-        string sortBy = "name",
+        int? publisherId = null,
+        string sortBy = "id",
         bool descending = false)
     {
         var games = await gameService.GetGamesAsync(
@@ -27,6 +29,7 @@ public class GamesController(IGameService gameService) : ControllerBase
             search,
             genreId,
             developerId,
+            publisherId,
             sortBy,
             descending);
 
@@ -44,6 +47,7 @@ public class GamesController(IGameService gameService) : ControllerBase
 
     // POST: api/games
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<GameDto>> CreateGame(
         CreateGameDto createGameDto)
     {
@@ -57,6 +61,7 @@ public class GamesController(IGameService gameService) : ControllerBase
 
     // PUT: api/games/1
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateGame(
         int id,
         UpdateGameDto updateGameDto)
@@ -68,6 +73,7 @@ public class GamesController(IGameService gameService) : ControllerBase
 
     // DELETE: api/games/1
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteGame(int id)
     {
         await gameService.DeleteGameAsync(id);

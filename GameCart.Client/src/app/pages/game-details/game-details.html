@@ -1,0 +1,116 @@
+
+<div class="details-page">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a routerLink="/" class="logo">GAME<span>CART</span></a>
+
+    <div class="nav-links">
+      <a routerLink="/">Home</a>
+      <a routerLink="/" fragment="games">Explore Games</a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="login-btn">Login</button>
+      <button class="cart-btn">Cart <span>0</span></button>
+    </div>
+  </nav>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="state-container">
+    <div class="loader"></div>
+    <p>Loading game details...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && errorMessage" class="state-container">
+    <h2>Oops!</h2>
+    <p>{{ errorMessage }}</p>
+    <a routerLink="/" class="back-btn">Back to Home</a>
+  </div>
+
+  <!-- Game Details -->
+  <main *ngIf="!isLoading && !errorMessage && game">
+
+    <section class="game-hero">
+
+      <div class="hero-image">
+        <img
+          *ngIf="game.logoUrl"
+          [src]="game.logoUrl"
+          [alt]="game.name"
+        />
+
+        <div *ngIf="!game.logoUrl" class="image-placeholder">
+          GAME #{{ game.id }}
+        </div>
+
+        <div class="image-overlay"></div>
+      </div>
+
+      <div class="hero-content">
+
+        <p class="eyebrow">GAME DETAILS</p>
+
+        <h1>{{ game.name }}</h1>
+
+        <p class="genre">{{ game.genreName }}</p>
+
+        <!-- Game Price -->
+        <div class="game-price" *ngIf="game.price !== null">
+          <span class="price-label">PRICE</span>
+          <span class="price-value">
+            {{ game.price | currency:'INR':'symbol':'1.2-2' }}
+          </span>
+        </div>
+
+        <div class="game-meta">
+          <div>
+            <span>DEVELOPER</span>
+            <strong>{{ game.developerName }}</strong>
+          </div>
+
+          <div>
+            <span>PUBLISHER</span>
+            <strong>{{ game.publisherName }}</strong>
+          </div>
+
+          <div>
+            <span>RELEASE YEAR</span>
+            <strong>{{ game.releaseDate | date:'yyyy' }}</strong>
+          </div>
+        </div>
+
+        <a routerLink="/" class="back-btn">
+          <span>←</span> Back to Games
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- Additional Information -->
+    <section class="information-section">
+
+      <p class="eyebrow">GAME INFORMATION</p>
+
+      <h2>About this game<span>.</span></h2>
+
+      <p class="information-text">
+        Explore {{ game.name }}, developed by
+        {{ game.developerName }} and published by
+        {{ game.publisherName }}.
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <a routerLink="/" class="logo">GAME<span>CART</span></a>
+    <p>Built for gamers. Powered by passion.</p>
+    <span>© 2026 GameCart. All rights reserved.</span>
+  </footer>
+
+</div>

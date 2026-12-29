@@ -1,0 +1,174 @@
+<div class="platforms-container">
+
+  <header class="page-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>Platforms</h1>
+      <p class="page-subtitle">
+        Manage gaming platforms available in GameCart.
+      </p>
+    </div>
+
+    <button class="add-button" (click)="openAddForm()">
+      + Add Platform
+    </button>
+  </header>
+
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <section class="platforms-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>All Platforms</h2>
+        <p>{{ platforms.length }} platform(s) available</p>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        Loading platforms...
+      </div>
+    }
+    @else if (platforms.length === 0) {
+      <div class="empty-state">
+        <h3>No platforms found</h3>
+        <p>Add your first gaming platform to get started.</p>
+      </div>
+    }
+    @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Platform Name</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (platform of platforms; track platform.id) {
+              <tr>
+                <td>#{{ platform.id }}</td>
+
+                <td class="platform-name">
+                  {{ platform.name }}
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="edit-button"
+                      (click)="openEditForm(platform)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      (click)="deletePlatform(platform)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>
+
+@if (showForm) {
+  <div class="modal-backdrop" (click)="closeForm()">
+
+    <div
+      class="platform-modal"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-header">
+        <div>
+          <p class="page-label">PLATFORM MANAGEMENT</p>
+
+          <h2>
+            {{ isEditMode ? 'Edit Platform' : 'Add Platform' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="savePlatform()">
+
+        <div class="form-group">
+          <label for="platformName">Platform Name</label>
+
+          <input
+            id="platformName"
+            type="text"
+            name="platformName"
+            [(ngModel)]="platformForm.name"
+            placeholder="Enter platform name"
+            required
+            maxlength="100"
+          />
+        </div>
+
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="isSaving"
+          >
+            {{
+              isSaving
+                ? 'Saving...'
+                : isEditMode
+                  ? 'Update Platform'
+                  : 'Create Platform'
+            }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+}

@@ -1,7 +1,10 @@
+
 export interface Game {
   id: number;
   name: string;
   releaseDate: string;
+  logoUrl: string | null;
+  price: number | null;
   genreId: number;
   genreName: string;
   developerId: number;

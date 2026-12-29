@@ -1,0 +1,64 @@
+<div class="dashboard-container">
+
+  <header class="dashboard-header">
+    <div>
+      <p class="dashboard-label">GAMECART ADMINISTRATION</p>
+      <h1>Admin Dashboard</h1>
+      <p class="dashboard-subtitle">
+        Manage your GameCart application from one place.
+      </p>
+    </div>
+
+    <div class="admin-badge">
+      <span>●</span>
+      Administrator
+    </div>
+  </header>
+
+  <section class="management-section">
+
+    <div class="section-heading">
+      <h2>Management</h2>
+      <p>Select a section to manage GameCart resources.</p>
+    </div>
+
+    <div class="management-grid">
+
+      @for (section of managementSections; track section.title) {
+        <article
+          class="management-card"
+          [class.clickable]="
+            section.title === 'Games' ||
+            section.title === 'Genres' ||
+            section.title === 'Companies' ||
+            section.title === 'Platforms'
+          "
+          (click)="
+            section.title === 'Games'
+              ? navigateToGames()
+              : section.title === 'Genres'
+                ? navigateToGenres()
+                : section.title === 'Companies'
+                  ? navigateToCompanies()
+                  : section.title === 'Platforms'
+                    ? navigateToPlatforms()
+                    : null
+          "
+        >
+
+          <div class="card-icon">
+            {{ section.icon }}
+          </div>
+
+          <h3>{{ section.title }}</h3>
+
+          <p>{{ section.description }}</p>
+
+        </article>
+      }
+
+    </div>
+
+  </section>
+
+</div>  

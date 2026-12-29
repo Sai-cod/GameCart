@@ -1,0 +1,227 @@
+
+<div class="genres-container">
+
+  <header class="genres-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>Manage Genres</h1>
+      <p class="page-subtitle">
+        Add, update and manage game genres.
+      </p>
+    </div>
+
+    <button
+      class="add-button"
+      (click)="openAddForm()"
+      [disabled]="showAddForm || showEditForm"
+    >
+      + Add New Genre
+    </button>
+  </header>
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage && !showAddForm && !showEditForm) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Add Genre Form -->
+  @if (showAddForm) {
+    <div class="form-overlay">
+      <div class="genre-form">
+
+        <h2>Add New Genre</h2>
+        <p class="form-subtitle">
+          Enter the details of the new genre.
+        </p>
+
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <form (ngSubmit)="createGenre()">
+
+          <div class="form-group">
+            <label for="genreName">Genre Name</label>
+
+            <input
+              type="text"
+              id="genreName"
+              name="genreName"
+              [(ngModel)]="newGenre.name"
+              placeholder="Enter genre name"
+              required
+              maxlength="100"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeAddForm()"
+              [disabled]="isSaving"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? 'Saving...' : 'Create Genre' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Genre Form -->
+  @if (showEditForm) {
+    <div class="form-overlay">
+      <div class="genre-form">
+
+        <h2>Edit Genre</h2>
+        <p class="form-subtitle">
+          Update the genre details.
+        </p>
+
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <form (ngSubmit)="updateGenre()">
+
+          <div class="form-group">
+            <label for="editGenreName">Genre Name</label>
+
+            <input
+              type="text"
+              id="editGenreName"
+              name="editGenreName"
+              [(ngModel)]="editGenreData.name"
+              placeholder="Enter genre name"
+              required
+              maxlength="100"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeEditForm()"
+              [disabled]="isUpdating"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="isUpdating"
+            >
+              {{ isUpdating ? 'Updating...' : 'Update Genre' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Genres Table -->
+  <section class="genres-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>All Genres</h2>
+        <p>Manage the genres available in GameCart.</p>
+      </div>
+
+      <span class="genre-count">
+        {{ genres.length }} Genres
+      </span>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-message">
+        Loading genres...
+      </div>
+    }
+    @else if (genres.length === 0 && !errorMessage) {
+      <div class="empty-message">
+        No genres found. Add your first genre to get started.
+      </div>
+    }
+    @else if (genres.length > 0) {
+
+      <div class="table-wrapper">
+        <table class="genres-table">
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Genre Name</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (genre of genres; track genre.id) {
+              <tr>
+                <td class="genre-id">
+                  #{{ genre.id }}
+                </td>
+
+                <td class="genre-name">
+                  {{ genre.name }}
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="edit-button"
+                      (click)="editGenre(genre)"
+                      [disabled]="showAddForm || showEditForm"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      (click)="deleteGenre(genre.id)"
+                      [disabled]="showAddForm || showEditForm"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>

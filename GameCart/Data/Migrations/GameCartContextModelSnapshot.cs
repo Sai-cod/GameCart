@@ -129,8 +129,7 @@ namespace GameCart.Data.Migrations
                         .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("LogoUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
@@ -222,6 +221,40 @@ namespace GameCart.Data.Migrations
                     b.HasIndex("OperatingSystemId");
 
                     b.ToTable("SystemRequirements");
+                });
+
+            modelBuilder.Entity("GameCart.Models.WindowsUserRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("WindowsUsername")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WindowsUsername")
+                        .IsUnique();
+
+                    b.ToTable("WindowsUserRoles", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WindowsUserRoles_Role", "[Role] IN ('Admin', 'Customer')");
+                        });
                 });
 
             modelBuilder.Entity("GameCart.Models.Game", b =>
