@@ -1,0 +1,278 @@
+
+<div class="page-container">
+
+  <header class="page-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>Game Profiles</h1>
+      <p class="page-subtitle">
+        Manage game logos, descriptions and pricing.
+      </p>
+    </div>
+
+    <button class="primary-button" (click)="openAddModal()">
+      + Add Game Profile
+    </button>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success-alert">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage && !showModal) {
+    <div class="alert error-alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <section class="content-card">
+
+    <div class="toolbar">
+      <div class="search-container">
+        <input
+          type="text"
+          placeholder="Search by description..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="searchGameProfiles()"
+        />
+
+        <button
+          class="secondary-button"
+          (click)="searchGameProfiles()"
+        >
+          Search
+        </button>
+      </div>
+
+      <span class="record-count">
+        {{ gameProfiles.length }} profiles
+      </span>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        Loading game profiles...
+      </div>
+    } @else if (gameProfiles.length === 0) {
+      <div class="empty-state">
+        <h3>No game profiles found</h3>
+        <p>Add a profile to get started.</p>
+      </div>
+    } @else {
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>GAME ID</th>
+              <th>LOGO</th>
+              <th>GAME</th>
+              <th>SHORT DESCRIPTION</th>
+              <th>PRICE</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (profile of gameProfiles; track profile.gameId) {
+              <tr>
+                <td>#{{ profile.gameId }}</td>
+
+                <td>
+                  @if (profile.logoUrl) {
+                    <img
+                      class="game-logo"
+                      [src]="profile.logoUrl"
+                      [alt]="getGameName(profile.gameId)"
+                    />
+                  } @else {
+                    <span class="no-logo">No logo</span>
+                  }
+                </td>
+
+                <td class="game-name">
+                  {{ getGameName(profile.gameId) }}
+                </td>
+
+                <td class="description-cell">
+                  {{ profile.shortDescription }}
+                </td>
+
+                <td class="price-cell">
+                  {{ profile.price | currency:'INR':'symbol':'1.2-2' }}
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="edit-button"
+                      (click)="openEditModal(profile)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      (click)="deleteGameProfile(profile)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+
+    <div
+      class="modal-card"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-header">
+        <div>
+          <p class="page-label">GAMECART</p>
+
+          <h2>
+            {{ isEditing ? 'Edit Game Profile' : 'Add Game Profile' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeModal()"
+        >
+          &times;
+        </button>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert error-alert">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form (ngSubmit)="saveGameProfile()">
+
+        <div class="form-group">
+          <label>Game</label>
+
+          @if (isEditing) {
+            <input
+              type="text"
+              [value]="getGameName(selectedGameId!)"
+              disabled
+            />
+          } @else {
+            <select
+              name="gameId"
+              [(ngModel)]="formData.gameId"
+              required
+            >
+              <option [ngValue]="0" disabled>
+                Select a game
+              </option>
+
+              @for (game of games; track game.id) {
+                <option [ngValue]="game.id">
+                  {{ game.name }}
+                </option>
+              }
+            </select>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Logo URL</label>
+
+          <input
+            type="url"
+            name="logoUrl"
+            [(ngModel)]="formData.logoUrl"
+            maxlength="500"
+            placeholder="https://example.com/game-logo.jpg"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Short Description</label>
+
+          <input
+            type="text"
+            name="shortDescription"
+            [(ngModel)]="formData.shortDescription"
+            maxlength="250"
+            required
+            placeholder="Enter a short game description"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Full Description</label>
+
+          <textarea
+            name="description"
+            [(ngModel)]="formData.description"
+            maxlength="2000"
+            rows="5"
+            placeholder="Enter the full game description"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Price (INR)</label>
+
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="formData.price"
+            min="0"
+            step="0.01"
+            required
+            placeholder="Enter game price"
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeModal()"
+            [disabled]="isSaving"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="isSaving"
+          >
+            {{
+              isSaving
+                ? 'Saving...'
+                : isEditing
+                  ? 'Update Profile'
+                  : 'Create Profile'
+            }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+}

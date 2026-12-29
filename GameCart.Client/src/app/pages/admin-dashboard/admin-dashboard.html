@@ -1,3 +1,4 @@
+
 <div class="dashboard-container">
 
   <header class="dashboard-header">
@@ -31,7 +32,10 @@
             section.title === 'Games' ||
             section.title === 'Genres' ||
             section.title === 'Companies' ||
-            section.title === 'Platforms'
+            section.title === 'Platforms' ||
+            section.title === 'Operating Systems' ||
+            section.title === 'System Requirements' ||
+            section.title === 'Game Profiles'
           "
           (click)="
             section.title === 'Games'
@@ -42,7 +46,13 @@
                   ? navigateToCompanies()
                   : section.title === 'Platforms'
                     ? navigateToPlatforms()
-                    : null
+                    : section.title === 'Operating Systems'
+                      ? navigateToOperatingSystems()
+                      : section.title === 'System Requirements'
+                        ? navigateToSystemRequirements()
+                        : section.title === 'Game Profiles'
+                          ? navigateToGameProfiles()
+                          : null
           "
         >
 
@@ -61,4 +71,4 @@
 
   </section>
 
-</div>  
+</div>

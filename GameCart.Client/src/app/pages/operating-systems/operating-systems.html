@@ -1,0 +1,179 @@
+<div class="operating-systems-container">
+
+  <header class="page-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>Operating Systems</h1>
+      <p class="page-subtitle">
+        Manage operating systems supported by GameCart games.
+      </p>
+    </div>
+
+    <button class="add-button" (click)="openAddForm()">
+      + Add Operating System
+    </button>
+  </header>
+
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <section class="operating-systems-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>All Operating Systems</h2>
+        <p>{{ operatingSystems.length }} operating system(s) available</p>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        Loading operating systems...
+      </div>
+    }
+    @else if (operatingSystems.length === 0) {
+      <div class="empty-state">
+        <h3>No operating systems found</h3>
+        <p>Add your first operating system to get started.</p>
+      </div>
+    }
+    @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Operating System Name</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (
+              operatingSystem of operatingSystems;
+              track operatingSystem.id
+            ) {
+              <tr>
+                <td>#{{ operatingSystem.id }}</td>
+
+                <td class="operating-system-name">
+                  {{ operatingSystem.name }}
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="edit-button"
+                      (click)="openEditForm(operatingSystem)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      (click)="deleteOperatingSystem(operatingSystem)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>
+
+@if (showForm) {
+  <div class="modal-backdrop" (click)="closeForm()">
+
+    <div
+      class="operating-system-modal"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-header">
+        <div>
+          <p class="page-label">OPERATING SYSTEM MANAGEMENT</p>
+
+          <h2>
+            {{ isEditMode ? 'Edit Operating System' : 'Add Operating System' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveOperatingSystem()">
+
+        <div class="form-group">
+          <label for="operatingSystemName">
+            Operating System Name
+          </label>
+
+          <input
+            id="operatingSystemName"
+            type="text"
+            name="operatingSystemName"
+            [(ngModel)]="operatingSystemForm.name"
+            placeholder="Enter operating system name"
+            required
+            maxlength="100"
+          />
+        </div>
+
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="isSaving"
+          >
+            {{
+              isSaving
+                ? 'Saving...'
+                : isEditMode
+                  ? 'Update Operating System'
+                  : 'Create Operating System'
+            }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+}   

@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -63,5 +64,17 @@ export class AdminDashboard {
 
   navigateToPlatforms(): void {
     this.router.navigate(['/admin/platforms']);
+  }
+
+  navigateToOperatingSystems(): void {
+    this.router.navigate(['/admin/operating-systems']);
+  }
+
+  navigateToSystemRequirements(): void {
+    this.router.navigate(['/admin/system-requirements']);
+  }
+
+  navigateToGameProfiles(): void {
+    this.router.navigate(['/admin/game-profiles']);
   }
 }

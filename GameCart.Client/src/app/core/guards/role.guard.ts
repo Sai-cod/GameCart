@@ -3,13 +3,14 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { catchError, map, of } from 'rxjs';
+import { AuthService as CustomerAuthService } from '../../services/auth';
 
+// Existing Admin Guard — unchanged
 export const adminGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  // Clear existing authentication data.
-  // A fresh Windows Authentication request is required.
+  // Clear existing Admin authentication data.
   authService.logout();
 
   // Authenticate again using Windows Authentication.
@@ -19,7 +20,6 @@ export const adminGuard: CanActivateFn = () => {
         return true;
       }
 
-      // Customer is not allowed into Admin Dashboard.
       authService.logout();
       return router.createUrlTree(['/']);
     }),
@@ -33,3 +33,16 @@ export const adminGuard: CanActivateFn = () => {
     })
   );
 };
+
+// New Customer Guard
+export const customerGuard: CanActivateFn = () => {
+  const customerAuthService = inject(CustomerAuthService);
+  const router = inject(Router);
+
+  if (customerAuthService.isLoggedIn()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/login']);
+};
+    

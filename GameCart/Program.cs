@@ -1,3 +1,4 @@
+
 using System.Text;
 using Microsoft.OpenApi;
 using GameCart.Data;
@@ -5,7 +6,9 @@ using GameCart.Exceptions;
 using GameCart.Services;
 using GameCart.Services.Interfaces;
 using GameCart.Authentication;
+using GameCart.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -64,7 +67,7 @@ builder.Services
             ClockSkew = TimeSpan.FromMinutes(1)
         };
     })
-    // Windows Authentication for initial authentication
+    // Windows Authentication for Admin authentication
     .AddNegotiate();
 
 // Authorization
@@ -95,10 +98,28 @@ builder.Services.AddScoped<IWindowsUserRoleService, WindowsUserRoleService>();
 // JWT Token Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
-// Swagger
-// Swagger
-builder.Services.AddEndpointsApiExplorer();
+// Customer Identity Configuration
+builder.Services
+    .AddIdentityCore<Customer>(options =>
+    {
+        // Email settings
+        options.User.RequireUniqueEmail = true;
 
+        // Password requirements
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+
+        // Lockout settings
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(15);
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<GameCartContext>()
+    .AddSignInManager();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -121,7 +142,6 @@ builder.Services.AddSwaggerGen(options =>
             [new OpenApiSecuritySchemeReference("Bearer", document)] = []
         });
 });
-
 
 // CORS
 builder.Services.AddCors(options =>

@@ -1,0 +1,327 @@
+
+<div class="page-container">
+
+  <header class="page-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>System Requirements</h1>
+      <p class="page-subtitle">
+        Manage minimum and recommended hardware requirements for games.
+      </p>
+    </div>
+
+    <button class="add-button" (click)="openAddModal()">
+      + Add Requirement
+    </button>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success-alert">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage && !isModalOpen) {
+    <div class="alert error-alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <section class="content-card">
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Search processor or graphics..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="search()"
+        />
+
+        <button class="search-button" (click)="search()">
+          Search
+        </button>
+      </div>
+
+      <span class="record-count">
+        {{ systemRequirements.length }} records
+      </span>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        Loading system requirements...
+      </div>
+    } @else if (systemRequirements.length === 0) {
+      <div class="empty-state">
+        <h3>No system requirements found</h3>
+        <p>Add a requirement to get started.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Game</th>
+              <th>Operating System</th>
+              <th>Level</th>
+              <th>Processor</th>
+              <th>Memory</th>
+              <th>Graphics</th>
+              <th>Storage</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (requirement of systemRequirements; track requirement.id) {
+              <tr>
+                <td>#{{ requirement.id }}</td>
+
+                <td class="game-name">
+                  {{ getGameName(requirement.gameId) }}
+                </td>
+
+                <td>
+                  {{ getOperatingSystemName(requirement.operatingSystemId) }}
+                </td>
+
+                <td>
+                  <span
+                    class="level-badge"
+                    [class.recommended]="requirement.level === RequirementLevel.Recommended"
+                  >
+                    {{ getLevelName(requirement.level) }}
+                  </span>
+                </td>
+
+                <td>{{ requirement.processor }}</td>
+
+                <td>{{ requirement.memoryGB }} GB</td>
+
+                <td>{{ requirement.graphics }}</td>
+
+                <td>{{ requirement.storageGB }} GB</td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="edit-button"
+                      (click)="openEditModal(requirement)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      (click)="deleteSystemRequirement(requirement)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>
+
+@if (isModalOpen) {
+  <div class="modal-overlay" (click)="closeModal()">
+
+    <div class="modal-container" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <p class="page-label">GAMECART ADMINISTRATION</p>
+
+          <h2>
+            {{ isEditing ? 'Edit System Requirement' : 'Add System Requirement' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeModal()"
+        >
+          &times;
+        </button>
+      </div>
+
+      @if (errorMessage && isModalOpen) {
+        <div class="alert error-alert">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form (ngSubmit)="saveSystemRequirement()">
+
+        @if (!isEditing) {
+          <div class="form-group">
+            <label for="gameId">Game</label>
+
+            <select
+              id="gameId"
+              name="gameId"
+              [(ngModel)]="formData.gameId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select a game</option>
+
+              @for (game of games; track game.id) {
+                <option [ngValue]="game.id">
+                  {{ game.name }}
+                </option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="form-group">
+            <label>Game</label>
+            <input
+              type="text"
+              [value]="getGameName(formData.gameId)"
+              disabled
+            />
+            <small>The associated game cannot be changed.</small>
+          </div>
+        }
+
+        <div class="form-group">
+          <label for="operatingSystemId">Operating System</label>
+
+          <select
+            id="operatingSystemId"
+            name="operatingSystemId"
+            [(ngModel)]="formData.operatingSystemId"
+            required
+          >
+            <option [ngValue]="0" disabled>Select an operating system</option>
+
+            @for (os of operatingSystems; track os.id) {
+              <option [ngValue]="os.id">
+                {{ os.name }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="level">Requirement Level</label>
+
+          <select
+            id="level"
+            name="level"
+            [(ngModel)]="formData.level"
+            required
+          >
+            <option [ngValue]="RequirementLevel.Minimum">
+              Minimum
+            </option>
+
+            <option [ngValue]="RequirementLevel.Recommended">
+              Recommended
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="processor">Processor</label>
+
+          <input
+            id="processor"
+            name="processor"
+            type="text"
+            maxlength="200"
+            placeholder="e.g. Intel Core i5-8400"
+            [(ngModel)]="formData.processor"
+            required
+          />
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="memoryGB">Memory (GB)</label>
+
+            <input
+              id="memoryGB"
+              name="memoryGB"
+              type="number"
+              min="1"
+              max="1024"
+              [(ngModel)]="formData.memoryGB"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="storageGB">Storage (GB)</label>
+
+            <input
+              id="storageGB"
+              name="storageGB"
+              type="number"
+              min="1"
+              max="10000"
+              [(ngModel)]="formData.storageGB"
+              required
+            />
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label for="graphics">Graphics</label>
+
+          <input
+            id="graphics"
+            name="graphics"
+            type="text"
+            maxlength="200"
+            placeholder="e.g. NVIDIA GTX 1060"
+            [(ngModel)]="formData.graphics"
+            required
+          />
+        </div>
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeModal()"
+            [disabled]="isSaving"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="isSaving"
+          >
+            {{
+              isSaving
+                ? 'Saving...'
+                : isEditing
+                  ? 'Update Requirement'
+                  : 'Create Requirement'
+            }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+}

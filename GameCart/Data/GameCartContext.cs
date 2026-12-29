@@ -1,11 +1,12 @@
 ﻿
 using GameCart.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameCart.Data;
 
 public class GameCartContext(DbContextOptions<GameCartContext> options)
-    : DbContext(options)
+    : IdentityDbContext<Customer>(options)
 {
     // Existing DbSets
 

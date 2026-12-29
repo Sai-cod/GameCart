@@ -6,7 +6,15 @@ import { AuthService } from '../services/auth.service';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const authService = inject(AuthService);
-  const token = authService.getToken();
+
+  // Check whether a Customer token exists
+  const customerToken = localStorage.getItem('customerToken');
+
+  // Check whether an Admin token exists
+  const adminToken = authService.getToken();
+
+  // Prefer Customer token when available
+  const token = customerToken || adminToken;
 
   // Attach JWT only when a token exists
   if (token) {
@@ -21,3 +29,4 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req);
 };
+  

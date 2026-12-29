@@ -1,0 +1,106 @@
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <h1>Create Account</h1>
+      <p>Join GameCart and start exploring games.</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert error-alert">
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (successMessage) {
+      <div class="alert success-alert">
+        {{ successMessage }}
+      </div>
+    }
+
+    <form (ngSubmit)="register()" #registerForm="ngForm">
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input
+          id="fullName"
+          type="text"
+          name="fullName"
+          [(ngModel)]="form.fullName"
+          placeholder="Enter your full name"
+          maxlength="100"
+          required
+          [disabled]="isLoading"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="form.email"
+          placeholder="Enter your email"
+          maxlength="256"
+          required
+          email
+          [disabled]="isLoading"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="form.password"
+          placeholder="Create a password"
+          minlength="8"
+          required
+          [disabled]="isLoading"
+        />
+        <small>
+          At least 8 characters, including uppercase, lowercase,
+          number and special character.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="form.confirmPassword"
+          placeholder="Confirm your password"
+          required
+          [disabled]="isLoading"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="auth-button"
+        [disabled]="isLoading || registerForm.invalid"
+      >
+        @if (isLoading) {
+          Creating Account...
+        } @else {
+          Create Account
+        }
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        Already have an account?
+        <a routerLink="/login">Sign in</a>
+      </p>
+    </div>
+
+  </div>
+</div>
