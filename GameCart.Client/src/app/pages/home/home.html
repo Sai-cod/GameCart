@@ -1,92 +1,161 @@
 
 <div class="page">
 
+  <!-- Navigation -->
   <nav class="navbar">
-    <div class="logo">GAME<span>CART</span></div>
+    <a href="#" class="logo">GAME<span>CART</span></a>
 
     <div class="nav-links">
       <a href="#">Home</a>
       <a href="#games">Explore Games</a>
-      <a href="#">Categories</a>
+      <a href="#games">Categories</a>
     </div>
 
     <div class="nav-actions">
       <button class="login-btn">Login</button>
-      <button class="cart-btn">Cart (0)</button>
+      <button class="cart-btn">Cart <span>0</span></button>
     </div>
   </nav>
 
   <main>
-    <section class="hero">
-      <div class="hero-content">
-        <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
 
-        <h1>LEVEL UP<br>YOUR <span>GAME.</span></h1>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <span class="hero-tag">
+          <span class="tag-dot"></span>
+          THE ULTIMATE GAMING DESTINATION
+        </span>
+
+        <h1>
+          PLAY MORE.<br>
+          <span>LIVE THE GAME.</span>
+        </h1>
 
         <p class="hero-description">
-          Discover amazing games, explore new worlds,
+          Discover legendary titles, explore incredible worlds,
           and build your ultimate gaming collection.
         </p>
 
-        <button class="explore-btn">Explore Games →</button>
+        <a href="#games" class="explore-btn">
+          Explore Games <span>→</span>
+        </a>
+      </div>
+
+      <div class="hero-bottom">
+        <span>DISCOVER YOUR NEXT FAVORITE GAME</span>
+        <span>GAMECART © 2026</span>
       </div>
     </section>
 
-    
+    <!-- Games Section -->
     <section class="games-section" id="games">
 
-    <div class="section-heading">
+      <div class="section-heading">
         <div>
-        <p class="eyebrow">HANDPICKED FOR YOU</p>
-        <h2>Featured Games</h2>
+          <p class="eyebrow">YOUR NEXT ADVENTURE</p>
+          <h2>Explore Games<span>.</span></h2>
+          <p class="section-description">
+            Find your next obsession from our gaming collection.
+          </p>
         </div>
-        <a href="#">View All →</a>
-    </div>
 
-    <div *ngIf="isLoading" class="empty-state">
-        <p>Loading games...</p>
-    </div>
+        <div class="game-count" *ngIf="!isLoading && !errorMessage">
+          <span>{{ games.length }}</span> GAMES
+        </div>
+      </div>
 
-    <div *ngIf="errorMessage" class="empty-state">
+      <!-- Loading -->
+      <div *ngIf="isLoading" class="empty-state">
+        <div class="loader"></div>
+        <p>Loading your games...</p>
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="!isLoading && errorMessage" class="empty-state">
         <p>{{ errorMessage }}</p>
-    </div>
+      </div>
 
-    <div class="games-grid" *ngIf="!isLoading && !errorMessage">
+      <!-- Empty -->
+      <div
+        *ngIf="!isLoading && !errorMessage && games.length === 0"
+        class="empty-state">
+        <p>No games available right now.</p>
+      </div>
 
-        <div class="game-card" *ngFor="let game of games">
+      <!-- Games Grid -->
+      <div
+        class="games-grid"
+        *ngIf="!isLoading && !errorMessage && games.length > 0">
 
-        <div class="game-image">
-            <span>GAME #{{ game.id }}</span>
-        </div>
+        <article
+          class="game-card"
+          *ngFor="let game of games"
+          [routerLink]="['/games', game.id]"
+        >
 
-        <div class="game-info">
+          <div class="game-image">
+
+            <img
+              *ngIf="game.logoUrl"
+              [src]="game.logoUrl"
+              [alt]="game.name"
+              loading="lazy"
+            />
+
+            <div class="image-placeholder" *ngIf="!game.logoUrl">
+              <span>GAME #{{ game.id }}</span>
+            </div>
+
+            <div class="image-overlay"></div>
+
+            <span class="game-id">#{{ game.id }}</span>
+          </div>
+
+          <div class="game-info">
+
             <p class="game-genre">{{ game.genreName }}</p>
 
             <h3>{{ game.name }}</h3>
 
-            <p class="game-developer">
-            Developer: {{ game.developerName }}
-            </p>
+            <div class="game-details">
+              <div>
+                <span class="detail-label">DEVELOPER</span>
+                <span class="detail-value">{{ game.developerName }}</span>
+              </div>
 
-            <p class="game-publisher">
-            Publisher: {{ game.publisherName }}
-            </p>
+              <div>
+                <span class="detail-label">PUBLISHER</span>
+                <span class="detail-value">{{ game.publisherName }}</span>
+              </div>
+            </div>
 
-            <p class="release-date">
-            Released: {{ game.releaseDate | date:'mediumDate' }}
-            </p>
+            <div class="game-footer">
+              <span class="release-date">
+                {{ game.releaseDate | date:'yyyy' }}
+              </span>
 
-        </div>
+              <span class="view-game">
+                Explore <span>↗</span>
+              </span>
+            </div>
 
-        </div>
+          </div>
 
-        <div *ngIf="games.length === 0" class="empty-state">
-        <p>No games available.</p>
-        </div>
+        </article>
 
-    </div>
+      </div>
 
     </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <a href="#" class="logo">GAME<span>CART</span></a>
+      <p>Built for gamers. Powered by passion.</p>
+      <span>© 2026 GameCart. All rights reserved.</span>
+    </footer>
 
   </main>
 

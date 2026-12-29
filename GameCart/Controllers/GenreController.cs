@@ -2,6 +2,7 @@
 using GameCart.DTO.Genre;
 using GameCart.DTOs.Common;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -40,6 +41,7 @@ public class GenresController(IGenreService genreService) : ControllerBase
 
     // POST: api/genres
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<GenreDto>> CreateGenre(
         CreateGenreDto createGenreDto)
     {
@@ -53,6 +55,7 @@ public class GenresController(IGenreService genreService) : ControllerBase
 
     // PUT: api/genres/1
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateGenre(
         int id,
         UpdateGenreDto updateGenreDto)
@@ -64,6 +67,7 @@ public class GenresController(IGenreService genreService) : ControllerBase
 
     // DELETE: api/genres/1
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteGenre(int id)
     {
         await genreService.DeleteGenreAsync(id);

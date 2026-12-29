@@ -1,6 +1,8 @@
-﻿using GameCart.DTOs.Common;
+﻿
+using GameCart.DTOs.Common;
 using GameCart.DTOs.OperatingSystem;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -11,7 +13,7 @@ public class OperatingSystemsController(
     IOperatingSystemService operatingSystemService) : ControllerBase
 {
     // GET: api/operatingsystems
-    [HttpGet]   
+    [HttpGet]
     public async Task<ActionResult<PagedResponseDto<OperatingSystemDto>>>
         GetOperatingSystems(
             int page = 1,
@@ -44,6 +46,7 @@ public class OperatingSystemsController(
 
     // POST: api/operatingsystems
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<OperatingSystemDto>>
         CreateOperatingSystem(
             CreateOperatingSystemDto createOperatingSystemDto)
@@ -60,6 +63,7 @@ public class OperatingSystemsController(
 
     // PUT: api/operatingsystems/1
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateOperatingSystem(
         int id,
         UpdateOperatingSystemDto updateOperatingSystemDto)
@@ -73,6 +77,7 @@ public class OperatingSystemsController(
 
     // DELETE: api/operatingsystems/1
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteOperatingSystem(int id)
     {
         await operatingSystemService.DeleteOperatingSystemAsync(id);

@@ -1,3 +1,4 @@
+
 using GameCart.Data;
 using GameCart.DTOs.Common;
 using GameCart.DTOs.Game;
@@ -12,13 +13,14 @@ public sealed class GameService(GameCartContext context) : IGameService
 {
     // GET ALL GAMES
     public async Task<PagedResponseDto<GameDto>> GetGamesAsync(
-    int page,
-    int pageSize,
-    string? search,
-    int? genreId,
-    int? developerId,
-    string sortBy,
-    bool descending)
+        int page,
+        int pageSize,
+        string? search,
+        int? genreId,
+        int? developerId,
+        int? publisherId,
+        string sortBy,
+        bool descending)
     {
         // Validate pagination
         if (page < 1)
@@ -32,11 +34,15 @@ public sealed class GameService(GameCartContext context) : IGameService
         // Start query
         IQueryable<Game> query = context.Games.AsNoTracking();
 
-        // Search
+        // Search by Game Name, Developer Name or Publisher Name
         if (!string.IsNullOrWhiteSpace(search))
         {
+            var searchTerm = search.Trim();
+
             query = query.Where(game =>
-                game.Name.Contains(search));
+                game.Name.Contains(searchTerm) ||
+                game.Developer.Name.Contains(searchTerm) ||
+                game.Publisher.Name.Contains(searchTerm));
         }
 
         // Filter by Genre
@@ -53,6 +59,13 @@ public sealed class GameService(GameCartContext context) : IGameService
                 game.DeveloperId == developerId.Value);
         }
 
+        // Filter by Publisher
+        if (publisherId.HasValue)
+        {
+            query = query.Where(game =>
+                game.PublisherId == publisherId.Value);
+        }
+
         // Count records before pagination
         var totalRecords = await query.CountAsync();
 
@@ -60,6 +73,10 @@ public sealed class GameService(GameCartContext context) : IGameService
         IOrderedQueryable<Game> orderedQuery =
             sortBy.ToLowerInvariant() switch
             {
+                "id" => descending
+                    ? query.OrderByDescending(game => game.Id)
+                    : query.OrderBy(game => game.Id),
+
                 "name" => descending
                     ? query.OrderByDescending(game => game.Name)
                     : query.OrderBy(game => game.Name),
@@ -75,8 +92,11 @@ public sealed class GameService(GameCartContext context) : IGameService
                 _ => query.OrderBy(game => game.Id)
             };
 
-        // Stable ordering
-        orderedQuery = orderedQuery.ThenBy(game => game.Id);
+        // Stable ordering for pagination
+        if (!string.Equals(sortBy, "id", StringComparison.OrdinalIgnoreCase))
+        {
+            orderedQuery = orderedQuery.ThenBy(game => game.Id);
+        }
 
         // Pagination and DTO projection
         var games = await orderedQuery
@@ -91,6 +111,10 @@ public sealed class GameService(GameCartContext context) : IGameService
                 // Game Profile
                 LogoUrl = game.Profile != null
                     ? game.Profile.LogoUrl
+                    : null,
+
+                Price = game.Profile != null
+                    ? game.Profile.Price
                     : null,
 
                 // Genre
@@ -121,6 +145,7 @@ public sealed class GameService(GameCartContext context) : IGameService
             Data = games
         };
     }
+
     // GET GAME BY ID
     public async Task<GameDto> GetGameByIdAsync(int id)
     {
@@ -142,6 +167,10 @@ public sealed class GameService(GameCartContext context) : IGameService
                 // Game Profile
                 LogoUrl = game.Profile != null
                     ? game.Profile.LogoUrl
+                    : null,
+
+                Price = game.Profile != null
+                    ? game.Profile.Price
                     : null,
 
                 // Genre
@@ -166,6 +195,7 @@ public sealed class GameService(GameCartContext context) : IGameService
         return game ?? throw new ResourceNotFoundException(
             $"Game with ID {id} was not found.");
     }
+
     // CREATE GAME
     public async Task<GameDto> CreateGameAsync(
         CreateGameDto createGameDto)

@@ -62,9 +62,7 @@ public class GenreServiceTests
         Assert.Equal("Genre not found.", exception.Message);
     }
 
-    // ==========================================
-    // CREATE GENRE
-    // ==========================================
+    
 
     [Fact]
     public async Task CreateGenreAsync_CreatesGenre_WhenDataIsValid()

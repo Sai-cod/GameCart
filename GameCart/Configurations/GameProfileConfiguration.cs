@@ -1,4 +1,5 @@
-﻿using GameCart.Models;
+﻿
+using GameCart.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,7 +13,7 @@ public class GameProfileConfiguration
         builder.HasKey(gp => gp.GameId);
 
         builder.Property(gp => gp.LogoUrl)
-            .HasMaxLength(500);
+            .IsRequired(false);
 
         builder.Property(gp => gp.ShortDescription)
             .IsRequired()

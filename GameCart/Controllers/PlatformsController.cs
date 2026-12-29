@@ -1,6 +1,8 @@
-﻿using GameCart.DTOs.Common;
+﻿
+using GameCart.DTOs.Common;
 using GameCart.DTOs.Platform;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -40,6 +42,7 @@ public class PlatformsController(IPlatformService platformService)
 
     // POST: api/platforms
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<PlatformDto>> CreatePlatform(
         CreatePlatformDto createPlatformDto)
     {
@@ -54,6 +57,7 @@ public class PlatformsController(IPlatformService platformService)
 
     // PUT: api/platforms/1
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdatePlatform(
         int id,
         UpdatePlatformDto updatePlatformDto)
@@ -67,6 +71,7 @@ public class PlatformsController(IPlatformService platformService)
 
     // DELETE: api/platforms/1
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeletePlatform(int id)
     {
         await platformService.DeletePlatformAsync(id);

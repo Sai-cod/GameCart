@@ -1,6 +1,8 @@
-﻿using GameCart.DTOs.Common;
+﻿
+using GameCart.DTOs.Common;
 using GameCart.DTOs.GameProfile;
 using GameCart.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GameCart.Controllers;
@@ -44,6 +46,7 @@ public class GameProfilesController(
 
     // POST: api/gameprofiles
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<GameProfileDto>> CreateGameProfile(
         CreateGameProfileDto createGameProfileDto)
     {
@@ -59,6 +62,7 @@ public class GameProfilesController(
 
     // PUT: api/gameprofiles/1
     [HttpPut("{gameId:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateGameProfile(
         int gameId,
         UpdateGameProfileDto updateGameProfileDto)
@@ -72,6 +76,7 @@ public class GameProfilesController(
 
     // DELETE: api/gameprofiles/1
     [HttpDelete("{gameId:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteGameProfile(int gameId)
     {
         await gameProfileService.DeleteGameProfileAsync(gameId);

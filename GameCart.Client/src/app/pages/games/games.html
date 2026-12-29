@@ -1,0 +1,456 @@
+
+<div class="games-container">
+
+  <!-- Header -->
+  <header class="games-header">
+    <div>
+      <p class="page-label">GAMECART ADMINISTRATION</p>
+      <h1>Games Management</h1>
+      <p class="page-subtitle">
+        Manage all games available in your GameCart application.
+      </p>
+    </div>
+
+    <button
+      class="add-button"
+      type="button"
+      (click)="openAddForm()"
+    >
+      + Add New Game
+    </button>
+  </header>
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Add Game Modal -->
+  @if (showAddForm) {
+    <div class="modal-overlay">
+      <div class="game-modal">
+
+        <div class="modal-header">
+          <div>
+            <h2>Add New Game</h2>
+            <p>Enter the details of the new game.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            (click)="closeAddForm()"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form (ngSubmit)="createGame()">
+
+          <div class="form-group">
+            <label for="gameName">Game Name</label>
+            <input
+              id="gameName"
+              type="text"
+              name="name"
+              [(ngModel)]="newGame.name"
+              placeholder="Enter game name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="releaseDate">Release Date</label>
+            <input
+              id="releaseDate"
+              type="date"
+              name="releaseDate"
+              [(ngModel)]="newGame.releaseDate"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <select
+              id="genre"
+              name="genreId"
+              [(ngModel)]="newGame.genreId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select Genre</option>
+
+              @for (genre of genres; track genre.id) {
+                <option [ngValue]="genre.id">
+                  {{ genre.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="developer">Developer</label>
+            <select
+              id="developer"
+              name="developerId"
+              [(ngModel)]="newGame.developerId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select Developer</option>
+
+              @for (company of companies; track company.id) {
+                <option [ngValue]="company.id">
+                  {{ company.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="publisher">Publisher</label>
+            <select
+              id="publisher"
+              name="publisherId"
+              [(ngModel)]="newGame.publisherId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select Publisher</option>
+
+              @for (company of companies; track company.id) {
+                <option [ngValue]="company.id">
+                  {{ company.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (errorMessage && showAddForm) {
+            <div class="error-message">
+              {{ errorMessage }}
+            </div>
+          }
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeAddForm()"
+              [disabled]="isSaving"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? 'Saving...' : 'Save Game' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Game Modal -->
+  @if (showEditForm) {
+    <div class="modal-overlay">
+      <div class="game-modal">
+
+        <div class="modal-header">
+          <div>
+            <h2>Edit Game</h2>
+            <p>Update the game details.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-button"
+            (click)="closeEditForm()"
+            [disabled]="isUpdating"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form (ngSubmit)="updateGame()">
+
+          <div class="form-group">
+            <label for="editGameName">Game Name</label>
+            <input
+              id="editGameName"
+              type="text"
+              name="editName"
+              [(ngModel)]="editGameData.name"
+              placeholder="Enter game name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editReleaseDate">Release Date</label>
+            <input
+              id="editReleaseDate"
+              type="date"
+              name="editReleaseDate"
+              [(ngModel)]="editGameData.releaseDate"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editGenre">Genre</label>
+            <select
+              id="editGenre"
+              name="editGenreId"
+              [(ngModel)]="editGameData.genreId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select Genre</option>
+
+              @for (genre of genres; track genre.id) {
+                <option [ngValue]="genre.id">
+                  {{ genre.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editDeveloper">Developer</label>
+            <select
+              id="editDeveloper"
+              name="editDeveloperId"
+              [(ngModel)]="editGameData.developerId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select Developer</option>
+
+              @for (company of companies; track company.id) {
+                <option [ngValue]="company.id">
+                  {{ company.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editPublisher">Publisher</label>
+            <select
+              id="editPublisher"
+              name="editPublisherId"
+              [(ngModel)]="editGameData.publisherId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select Publisher</option>
+
+              @for (company of companies; track company.id) {
+                <option [ngValue]="company.id">
+                  {{ company.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (errorMessage && showEditForm) {
+            <div class="error-message">
+              {{ errorMessage }}
+            </div>
+          }
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeEditForm()"
+              [disabled]="isUpdating"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="isUpdating"
+            >
+              {{ isUpdating ? 'Updating...' : 'Update Game' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Search and Summary -->
+  <section class="games-toolbar">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search games..."
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="searchGames()"
+      />
+      <button type="button" (click)="searchGames()">Search</button>
+    </div>
+
+    <div class="filter-controls">
+      <select
+        [(ngModel)]="selectedGenreId"
+        (ngModelChange)="applyFilters()"
+      >
+        <option [ngValue]="null">All Genres</option>
+        @for (genre of genres; track genre.id) {
+          <option [ngValue]="genre.id">{{ genre.name }}</option>
+        }
+      </select>
+
+      <select
+        [(ngModel)]="selectedDeveloperId"
+        (ngModelChange)="applyFilters()"
+      >
+        <option [ngValue]="null">All Developers</option>
+        @for (company of companies; track company.id) {
+          <option [ngValue]="company.id">{{ company.name }}</option>
+        }
+      </select>
+
+      <select
+        [(ngModel)]="selectedPublisherId"
+        (ngModelChange)="applyFilters()"
+      >
+        <option [ngValue]="null">All Publishers</option>
+        @for (company of companies; track company.id) {
+          <option [ngValue]="company.id">{{ company.name }}</option>
+        }
+      </select>
+
+      <button type="button" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+
+    <div class="games-count">
+      Total Games: <strong>{{ totalRecords }}</strong>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="status-message">
+      Loading games...
+    </div>
+  }
+
+  <!-- Page Error -->
+  @if (!isLoading && errorMessage && !showAddForm && !showEditForm) {
+    <div class="error-message">
+      {{ errorMessage }}
+      <button type="button" (click)="loadGames()">Retry</button>
+    </div>
+  }
+
+  <!-- Games Table -->
+  @if (!isLoading && (!errorMessage || showAddForm || showEditForm)) {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Game</th>
+            <th>Release Date</th>
+            <th>Genre</th>
+            <th>Developer</th>
+            <th>Publisher</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (game of games; track game.id) {
+            <tr>
+              <td>{{ game.id }}</td>
+
+              <td class="game-name">
+                @if (game.logoUrl) {
+                  <img
+                    [src]="game.logoUrl"
+                    [alt]="game.name"
+                    class="game-logo"
+                  />
+                }
+                {{ game.name }}
+              </td>
+
+              <td>{{ game.releaseDate }}</td>
+              <td>{{ game.genreName }}</td>
+              <td>{{ game.developerName }}</td>
+              <td>{{ game.publisherName }}</td>
+
+              <td>
+                @if (game.price !== null) {
+                  {{ game.price | currency:'INR':'symbol':'1.2-2' }}
+                } @else {
+                  —
+                }
+              </td>
+
+              <td class="action-buttons">
+                <button
+                  class="edit-button"
+                  type="button"
+                  (click)="editGame(game.id)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="delete-button"
+                  type="button"
+                  (click)="deleteGame(game.id)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-message">
+                No games found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Pagination -->
+  @if (!isLoading && !errorMessage && totalPages > 0) {
+    <div class="pagination">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="page === 1"
+      >
+        Previous
+      </button>
+
+      <span>Page {{ page }} of {{ totalPages }}</span>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="page === totalPages"
+      >
+        Next
+      </button>
+    </div>
+  }
+
+</div>
