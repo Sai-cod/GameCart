@@ -1,0 +1,320 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #090b12;
+  color: #f5f5fa;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.cart-page {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 45px 30px;
+}
+
+/* Header */
+
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.cart-header h1 {
+  font-size: 32px;
+  margin: 0 0 10px;
+}
+
+.cart-header p {
+  color: #9296a5;
+  margin: 0;
+}
+
+.continue-btn {
+  background: #202638;
+  color: white;
+  border: 1px solid #343c52;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.continue-btn:hover {
+  background: #2c354b;
+}
+
+/* Messages */
+
+.message {
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.loading {
+  background: #171d2b;
+  color: #a8c7fa;
+}
+
+.error {
+  background: #3b171b;
+  color: #ff9da5;
+}
+
+.success {
+  background: #153323;
+  color: #8de5ad;
+}
+
+/* Empty Cart */
+
+.empty-cart {
+  text-align: center;
+  padding: 100px 20px;
+  background: #111622;
+  border: 1px solid #252c3c;
+  border-radius: 10px;
+}
+
+.empty-icon {
+  font-size: 65px;
+  margin-bottom: 20px;
+}
+
+.empty-cart h2 {
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+
+.empty-cart p {
+  color: #9296a5;
+  margin-bottom: 25px;
+}
+
+.empty-cart button {
+  background: #1a9fff;
+  color: white;
+  border: none;
+  padding: 13px 25px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Cart Layout */
+
+.cart-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 30px;
+  align-items: start;
+}
+
+/* Cart Items */
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: #111622;
+  border: 1px solid #252c3c;
+  border-radius: 9px;
+}
+
+.game-image {
+  width: 125px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #202638;
+}
+
+.game-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-details h3 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.unit-price {
+  color: #9296a5;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+/* Quantity */
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quantity-controls button {
+  width: 29px;
+  height: 29px;
+  background: #202638;
+  border: 1px solid #343c52;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.quantity-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity-controls span {
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Item Total */
+
+.item-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15px;
+  min-width: 100px;
+}
+
+.item-total strong {
+  font-size: 16px;
+}
+
+.remove-btn {
+  background: transparent;
+  border: none;
+  color: #ff6b78;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.remove-btn:hover {
+  color: #ff9da5;
+  text-decoration: underline;
+}
+
+/* Order Summary */
+
+.cart-summary {
+  background: #111622;
+  border: 1px solid #252c3c;
+  border-radius: 9px;
+  padding: 25px;
+  position: sticky;
+  top: 25px;
+}
+
+.cart-summary h2 {
+  font-size: 21px;
+  margin: 0 0 25px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: #aeb3c2;
+  font-size: 14px;
+}
+
+.summary-divider {
+  height: 1px;
+  background: #303849;
+  margin: 20px 0;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  font-size: 17px;
+}
+
+.summary-total strong {
+  color: #8de5ad;
+  font-size: 21px;
+}
+
+.checkout-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 5px;
+  background: #343c52;
+  color: #aeb3c2;
+  font-weight: bold;
+  cursor: not-allowed;
+}
+
+.secure-message {
+  text-align: center;
+  color: #777f91;
+  font-size: 12px;
+  margin: 15px 0 0;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+  .cart-content {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 550px) {
+  .cart-page {
+    padding: 25px 15px;
+  }
+
+  .cart-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cart-header h1 {
+    font-size: 26px;
+  }
+
+  .cart-item {
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+
+  .game-image {
+    width: 95px;
+    height: 75px;
+  }
+
+  .item-total {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}

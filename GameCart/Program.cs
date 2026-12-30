@@ -94,6 +94,7 @@ builder.Services.AddScoped<IOperatingSystemService, OperatingSystemService>();
 builder.Services.AddScoped<ISystemRequirementService, SystemRequirementService>();
 builder.Services.AddScoped<IPlatformService, PlatformService>();
 builder.Services.AddScoped<IWindowsUserRoleService, WindowsUserRoleService>();
+builder.Services.AddScoped<ICartService, CartService>();    
 
 // JWT Token Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();

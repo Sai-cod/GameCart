@@ -15,6 +15,7 @@ import { GameProfiles } from './pages/game-profiles/game-profiles';
 
 import { CustomerRegister } from './pages/customer-register/customer-register';
 import { CustomerLogin } from './pages/customer-login/customer-login';
+import { Cart } from './pages/cart/cart';
 
 import {
   adminGuard,
@@ -22,6 +23,7 @@ import {
 } from './core/guards/role.guard';
 
 export const routes: Routes = [
+
   // Public pages
   { path: '', component: Home },
   { path: 'games/:id', component: GameDetails },
@@ -30,17 +32,37 @@ export const routes: Routes = [
   { path: 'register', component: CustomerRegister },
   { path: 'login', component: CustomerLogin },
 
-  // Admin pages
-  { path: 'admin', component: AdminDashboard, canActivate: [adminGuard] },
-  { path: 'admin/games', component: Games, canActivate: [adminGuard] },
-  { path: 'admin/genres', component: Genres, canActivate: [adminGuard] },
-  { path: 'admin/companies', component: Companies, canActivate: [adminGuard] },
-  { path: 'admin/platforms', component: Platforms, canActivate: [adminGuard] },
-  { path: 'admin/operating-systems', component: OperatingSystems, canActivate: [adminGuard] },
-  { path: 'admin/system-requirements', component: SystemRequirements, canActivate: [adminGuard] },
-  { path: 'admin/game-profiles', component: GameProfiles, canActivate: [adminGuard] },
+  // Customer Cart
+  {
+    path: 'cart',
+    component: Cart,
+    canActivate: [customerGuard]
+  },
 
-  // Future Customer pages will use customerGuard.
+  // Admin area - authenticate once when entering
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    children: [
+      { path: '', component: AdminDashboard },
+      { path: 'games', component: Games },
+      { path: 'genres', component: Genres },
+      { path: 'companies', component: Companies },
+      { path: 'platforms', component: Platforms },
+      { path: 'operating-systems', component: OperatingSystems },
+      { path: 'system-requirements', component: SystemRequirements },
+      { path: 'game-profiles', component: GameProfiles }
+    ]
+  },
 
+  // Temporary Customer Guard test
+  {
+    path: 'customer-test',
+    component: Home,
+    canActivate: [customerGuard]
+  },
+
+  // Unknown routes
   { path: '**', redirectTo: '' }
 ];
+  

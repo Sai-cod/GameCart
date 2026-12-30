@@ -1,0 +1,141 @@
+<div class="cart-page">
+
+  <!-- Header -->
+  <header class="cart-header">
+    <div>
+      <h1>Your Shopping Cart</h1>
+      <p>Review and manage your selected games.</p>
+    </div>
+
+    <button class="continue-btn" (click)="continueShopping()">
+      Continue Shopping
+    </button>
+  </header>
+
+  <!-- Loading -->
+  <div class="message loading" *ngIf="isLoading">
+    Loading your cart...
+  </div>
+
+  <!-- Error -->
+  <div class="message error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success -->
+  <div class="message success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Empty Cart -->
+  <div class="empty-cart"
+       *ngIf="!isLoading && cartItems.length === 0">
+
+    <div class="empty-icon">🛒</div>
+
+    <h2>Your cart is empty</h2>
+
+    <p>Looks like you haven't added any games yet.</p>
+
+    <button (click)="continueShopping()">
+      Explore Games
+    </button>
+
+  </div>
+
+  <!-- Cart Content -->
+  <div class="cart-content"
+       *ngIf="!isLoading && cartItems.length > 0">
+
+    <!-- Cart Items -->
+    <section class="cart-items">
+
+      <div class="cart-item" *ngFor="let item of cartItems">
+
+        <img
+          class="game-image"
+          [src]="item.logoUrl || 'assets/placeholder-game.png'"
+          [alt]="item.gameName"
+        />
+
+        <div class="game-details">
+          <h3>{{ item.gameName }}</h3>
+
+          <p class="unit-price">
+            ₹{{ item.unitPrice | number:'1.2-2' }}
+          </p>
+
+          <div class="quantity-controls">
+
+            <button
+              [disabled]="item.quantity <= 1"
+              (click)="updateQuantity(item, item.quantity - 1)">
+              −
+            </button>
+
+            <span>{{ item.quantity }}</span>
+
+            <button
+              [disabled]="item.quantity >= 10"
+              (click)="updateQuantity(item, item.quantity + 1)">
+              +
+            </button>
+
+          </div>
+        </div>
+
+        <div class="item-total">
+          <strong>
+            ₹{{ item.totalPrice | number:'1.2-2' }}
+          </strong>
+
+          <button
+            class="remove-btn"
+            (click)="removeItem(item)">
+            Remove
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Order Summary -->
+    <aside class="cart-summary">
+
+      <h2>Order Summary</h2>
+
+      <div class="summary-row">
+        <span>Total Items</span>
+        <span>{{ cartItems.length }}</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>
+          ₹{{ cartTotal | number:'1.2-2' }}
+        </span>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-total">
+        <span>Total</span>
+        <strong>
+          ₹{{ cartTotal | number:'1.2-2' }}
+        </strong>
+      </div>
+
+      <button class="checkout-btn" disabled>
+        Checkout Coming Soon
+      </button>
+
+      <p class="secure-message">
+        Secure checkout will be available soon.
+      </p>
+
+    </aside>
+
+  </div>
+
+</div>

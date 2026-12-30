@@ -3,27 +3,66 @@
 
   <!-- Navigation -->
   <nav class="navbar">
-    <a href="#" class="logo">GAME<span>CART</span></a>
+
+    <a routerLink="/" class="logo">GAME<span>CART</span></a>
 
     <div class="nav-links">
-      <a href="#">Home</a>
+      <a routerLink="/">Home</a>
       <a href="#games">Explore Games</a>
       <a href="#games">Categories</a>
     </div>
 
     <div class="nav-actions">
-      <button class="login-btn">Login</button>
-      <button class="cart-btn">Cart <span>0</span></button>
+
+      <!-- Logged-out Customer -->
+      <ng-container *ngIf="!isCustomerLoggedIn">
+
+        <button class="login-btn" routerLink="/login">
+          Login
+        </button>
+
+        <button class="register-btn" routerLink="/register">
+          Register
+        </button>
+
+      </ng-container>
+
+      <!-- Logged-in Customer -->
+      <ng-container *ngIf="isCustomerLoggedIn">
+
+        <span class="customer-greeting">
+          Hi, {{ customerName }}
+        </span>
+
+        <button class="logout-btn" (click)="logout()">
+          Logout
+        </button>
+
+      </ng-container>
+
+      <!-- Cart -->
+      <button class="cart-btn" (click)="openCart()">
+        Cart <span>{{ cartItemCount }}</span>
+      </button>
+
     </div>
+
   </nav>
+
+  <!-- Cart Message -->
+  <div class="cart-message" *ngIf="cartMessage">
+    {{ cartMessage }}
+  </div>
 
   <main>
 
     <!-- Hero Section -->
     <section class="hero">
+
       <div class="hero-overlay"></div>
 
       <div class="hero-content">
+
         <span class="hero-tag">
           <span class="tag-dot"></span>
           THE ULTIMATE GAMING DESTINATION
@@ -42,29 +81,62 @@
         <a href="#games" class="explore-btn">
           Explore Games <span>→</span>
         </a>
+
       </div>
 
       <div class="hero-bottom">
         <span>DISCOVER YOUR NEXT FAVORITE GAME</span>
         <span>GAMECART © 2026</span>
       </div>
+
     </section>
 
     <!-- Games Section -->
     <section class="games-section" id="games">
 
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">YOUR NEXT ADVENTURE</p>
+
           <h2>Explore Games<span>.</span></h2>
+
           <p class="section-description">
             Find your next obsession from our gaming collection.
           </p>
         </div>
 
         <div class="game-count" *ngIf="!isLoading && !errorMessage">
-          <span>{{ games.length }}</span> GAMES
+          <span>{{ totalRecords }}</span> GAMES
         </div>
+
+      </div>
+
+      <!-- Search -->
+      <div class="game-search">
+
+        <input
+          type="text"
+          placeholder="Search games by name..."
+          [value]="searchText"
+          (input)="searchText = $any($event.target).value"
+          (keyup.enter)="searchGames()"
+        />
+
+        <button
+          type="button"
+          (click)="searchGames()"
+          [disabled]="isLoading">
+          Search
+        </button>
+
+        <button
+          type="button"
+          *ngIf="searchText"
+          (click)="clearSearch()">
+          Clear
+        </button>
+
       </div>
 
       <!-- Loading -->
@@ -82,7 +154,15 @@
       <div
         *ngIf="!isLoading && !errorMessage && games.length === 0"
         class="empty-state">
-        <p>No games available right now.</p>
+
+        <p *ngIf="searchText">
+          No games found matching "{{ searchText }}".
+        </p>
+
+        <p *ngIf="!searchText">
+          No games available right now.
+        </p>
+
       </div>
 
       <!-- Games Grid -->
@@ -93,8 +173,7 @@
         <article
           class="game-card"
           *ngFor="let game of games"
-          [routerLink]="['/games', game.id]"
-        >
+          [routerLink]="['/games', game.id]">
 
           <div class="game-image">
 
@@ -112,6 +191,7 @@
             <div class="image-overlay"></div>
 
             <span class="game-id">#{{ game.id }}</span>
+
           </div>
 
           <div class="game-info">
@@ -121,6 +201,7 @@
             <h3>{{ game.name }}</h3>
 
             <div class="game-details">
+
               <div>
                 <span class="detail-label">DEVELOPER</span>
                 <span class="detail-value">{{ game.developerName }}</span>
@@ -130,9 +211,11 @@
                 <span class="detail-label">PUBLISHER</span>
                 <span class="detail-value">{{ game.publisherName }}</span>
               </div>
+
             </div>
 
             <div class="game-footer">
+
               <span class="release-date">
                 {{ game.releaseDate | date:'yyyy' }}
               </span>
@@ -140,7 +223,18 @@
               <span class="view-game">
                 Explore <span>↗</span>
               </span>
+
             </div>
+
+            <!-- Add to Cart -->
+            <button
+              type="button"
+              class="add-to-cart-btn"
+              (click)="handleAddToCart(game, $event)">
+
+              <span>+</span> Add to Cart
+
+            </button>
 
           </div>
 
@@ -148,13 +242,150 @@
 
       </div>
 
+      <!-- Pagination -->
+      <div
+        class="pagination"
+        *ngIf="!isLoading && !errorMessage && totalPages > 1">
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="page-number"
+          *ngFor="let page of pageNumbers"
+          [class.active]="currentPage === page"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()">
+          Next
+        </button>
+
+      </div>
+
+      <!-- Pagination Information -->
+      <p
+        class="pagination-info"
+        *ngIf="!isLoading && !errorMessage && totalRecords > 0">
+
+        Showing page {{ currentPage }} of {{ totalPages }}
+        ({{ totalRecords }} games)
+
+      </p>
+
     </section>
+
+    <!-- Add to Cart Modal -->
+    <div
+      class="cart-modal-overlay"
+      *ngIf="selectedGame"
+      (click)="closeCartModal()">
+
+      <div
+        class="cart-modal"
+        (click)="$event.stopPropagation()">
+
+        <button
+          type="button"
+          class="modal-close"
+          (click)="closeCartModal()">
+          &times;
+        </button>
+
+        <p class="eyebrow">YOUR GAMING COLLECTION</p>
+
+        <h2>Add to Cart</h2>
+
+        <div class="modal-game-info">
+
+          <img
+            *ngIf="selectedGame.logoUrl"
+            [src]="selectedGame.logoUrl"
+            [alt]="selectedGame.name"
+          />
+
+          <div>
+            <h3>{{ selectedGame.name }}</h3>
+
+            <p>{{ selectedGame.genreName }}</p>
+
+            <strong>
+              ₹{{ selectedGame.price | number:'1.2-2' }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="modal-quantity">
+
+          <label>Quantity</label>
+
+          <div class="quantity-controls">
+
+            <button
+              type="button"
+              [disabled]="selectedQuantity <= 1"
+              (click)="decreaseQuantity()">
+              −
+            </button>
+
+            <span>{{ selectedQuantity }}</span>
+
+            <button
+              type="button"
+              [disabled]="selectedQuantity >= 10"
+              (click)="increaseQuantity()">
+              +
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="modal-total">
+
+          <span>Total Price</span>
+
+          <strong>
+            ₹{{ ((selectedGame?.price ?? 0) * selectedQuantity) | number:'1.2-2' }}
+          </strong>
+
+        </div>
+
+        <button
+          type="button"
+          class="confirm-cart-btn"
+          [disabled]="isAddingToCart"
+          (click)="confirmAddToCart()">
+
+          {{ isAddingToCart ? 'Adding...' : 'Confirm Add to Cart' }}
+
+        </button>
+
+      </div>
+
+    </div>
 
     <!-- Footer -->
     <footer class="footer">
-      <a href="#" class="logo">GAME<span>CART</span></a>
+
+      <a routerLink="/" class="logo">GAME<span>CART</span></a>
+
       <p>Built for gamers. Powered by passion.</p>
+
       <span>© 2026 GameCart. All rights reserved.</span>
+
     </footer>
 
   </main>

@@ -28,6 +28,8 @@ public class GameCartContext(DbContextOptions<GameCartContext> options)
 
     public DbSet<WindowsUserRole> WindowsUserRoles => Set<WindowsUserRole>();
 
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+
     // Fluent API Configuration
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
